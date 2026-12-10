@@ -479,11 +479,10 @@ ul, ol { list-style: none; }
 .hero__scroll {
     position: absolute;
     bottom: 36px;
-    left: 50%;
-    transform: translateX(-50%);
+    left: clamp(32px, 7vw, 112px);
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: flex-start;
     gap: 14px;
     z-index: 3;
     color: var(--accent);
@@ -531,8 +530,8 @@ ul, ol { list-style: none; }
 }
 
 @keyframes scrollFloat {
-    0%, 100% { transform: translate(-50%, 0); }
-    50%      { transform: translate(-50%, 6px); }
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(6px); }
 }
 
 
@@ -899,14 +898,46 @@ ul, ol { list-style: none; }
 }
 
 .certifications__card-status--progress {
-    color: #ffd700;
-    background: rgba(255, 215, 0, 0.12);
+    color: #b45309;
+    background: rgba(245, 158, 11, 0.14);
 }
 
 .certifications__card--placeholder {
-    opacity: 0.55;
     border-style: dashed;
-    border-color: var(--border-subtle);
+    border-color: var(--border-medium);
+}
+
+.certifications__roadmap {
+    list-style: none;
+    margin: 16px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.certifications__roadmap li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 0.9rem;
+    color: var(--text-primary);
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.certifications__roadmap li:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+
+.certifications__roadmap-tag {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
 }
 
 .certifications__card--placeholder:hover {
@@ -1230,10 +1261,15 @@ ul, ol { list-style: none; }
 
     .hero__scroll {
         bottom: 24px;
+        left: var(--gutter);
+    }
+
+    .hero__scroll span {
+        display: none;
     }
 
     .hero__scroll-line {
-        height: 44px;
+        height: 32px;
     }
 
     .about {

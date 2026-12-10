@@ -57,22 +57,30 @@ document.addEventListener('DOMContentLoaded', () => {
         '.about__story, .about__stat, .skills__category, .projects__card, .certifications__card, .contact__content'
     );
 
-    const revealObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('revealed');
-                revealObserver.unobserve(entry.target);
-            }
+    // Without IntersectionObserver, everything simply stays visible.
+    if ('IntersectionObserver' in window) {
+        // Make sure nothing stays hidden when the page is printed or saved as PDF.
+        window.addEventListener('beforeprint', () => {
+            revealElements.forEach(el => el.classList.add('revealed'));
         });
-    }, {
-        threshold: 0.15,
-        rootMargin: '0px 0px -60px 0px'
-    });
 
-    revealElements.forEach(el => {
-        el.classList.add('reveal-on-scroll');
-        revealObserver.observe(el);
-    });
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('revealed');
+                    revealObserver.unobserve(entry.target);
+                }
+            });
+        }, {
+            threshold: 0.15,
+            rootMargin: '0px 0px -60px 0px'
+        });
+
+        revealElements.forEach(el => {
+            el.classList.add('reveal-on-scroll');
+            revealObserver.observe(el);
+        });
+    }
 
 
     /* --------------------------------------------------
