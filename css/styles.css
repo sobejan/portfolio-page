@@ -4,21 +4,42 @@
    ========================================================== */
 
 /* ---- Custom Properties ---- */
+/* Theme tokens. Note: --white / --off-white are the heading/ink colours
+   (near-black in light, near-white in dark), not literal white. */
 :root {
+    color-scheme: light;
     --bg-primary: #ffffff;
     --bg-secondary: #fafafa;
     --bg-card: #ffffff;
     --bg-elevated: #ffffff;
+    --bg-band: #ffffff;              /* skills title band */
     --border-subtle: rgba(15, 15, 15, 0.08);
     --border-medium: rgba(220, 38, 38, 0.22);
-    --accent: #dc2626;
+    --accent: #dc2626;               /* red for text, icons, outlines */
+    --accent-ink: #c81e1e;           /* red text on --accent-dim chips (AA) */
+    --accent-hover: #b91c1c;         /* red text on hover */
+    --accent-fill: #dc2626;          /* solid button fill */
+    --accent-fill-hover: #b91c1c;
+    --on-accent: #ffffff;            /* text on --accent-fill */
     --accent-dim: rgba(220, 38, 38, 0.12);
+    --accent-dim-hover: rgba(220, 38, 38, 0.18);
+    --accent-line: rgba(220, 38, 38, 0.22);
     --accent-glow: rgba(220, 38, 38, 0.28);
+    --accent-glow-strong: rgba(220, 38, 38, 0.35);
     --white: #0a0a0a;
     --off-white: #1a1a1a;
     --text-primary: #1a1a1a;
+    --text-story: rgba(26, 26, 26, 0.78);
     --text-secondary: rgba(26, 26, 26, 0.66);
-    --text-muted: rgba(26, 26, 26, 0.42);
+    --text-muted: rgba(26, 26, 26, 0.62);
+    --status-progress: #b45309;
+    --status-progress-bg: rgba(245, 158, 11, 0.14);
+    --nav-scrolled-bg: rgba(255, 255, 255, 0.92);
+    --nav-scrolled-border: rgba(15, 15, 15, 0.06);
+    --hero-veil-rgb: 255, 255, 255;  /* hero gradient wash, used as rgba(var(), a) */
+    --hero-grid-line: rgba(220, 38, 38, 0.06);
+    --hero-grid-blend: multiply;
+    --duration-theme: 300ms;
     --font-display: 'Plus Jakarta Sans', 'Helvetica Neue', 'Segoe UI', Arial, sans-serif;
     --font-body: 'Plus Jakarta Sans', 'Helvetica Neue', 'Segoe UI', Arial, sans-serif;
     --font-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
@@ -27,6 +48,56 @@
     --container: 1200px;
     --gutter: 24px;
     --nav-height: 80px;
+}
+
+/* Dark theme: soft charcoal, stepped surfaces, off-white ink.
+   Red text lifts to #f46a6a for AA on charcoal; solid fills keep #dc2626. */
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg-primary: #121214;
+    --bg-secondary: #1a1a1e;
+    --bg-card: #222227;
+    --bg-elevated: #28282e;
+    --bg-band: #17171a;
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --border-medium: rgba(244, 106, 106, 0.32);
+    --accent: #f46a6a;
+    --accent-ink: #f46a6a;
+    --accent-hover: #fca5a5;
+    --accent-fill: #dc2626;
+    --accent-fill-hover: #b91c1c;
+    --on-accent: #ffffff;
+    --accent-dim: rgba(244, 106, 106, 0.12);
+    --accent-dim-hover: rgba(244, 106, 106, 0.2);
+    --accent-line: rgba(244, 106, 106, 0.28);
+    --accent-glow: rgba(220, 38, 38, 0.32);
+    --accent-glow-strong: rgba(220, 38, 38, 0.45);
+    --white: #f4f4f5;
+    --off-white: #e8e8ea;
+    --text-primary: #e8e8ea;
+    --text-story: rgba(232, 232, 234, 0.92);
+    --text-secondary: rgba(232, 232, 234, 0.86);
+    --text-muted: rgba(232, 232, 234, 0.7);
+    --status-progress: #fbbf24;
+    --status-progress-bg: rgba(245, 158, 11, 0.16);
+    --nav-scrolled-bg: rgba(18, 18, 20, 0.86);
+    --nav-scrolled-border: rgba(255, 255, 255, 0.07);
+    --hero-veil-rgb: 18, 18, 20;
+    --hero-grid-line: rgba(244, 106, 106, 0.07);
+    --hero-grid-blend: screen;
+}
+
+/* Short colour cross-fade while the theme swaps (class added by js/theme.js,
+   which skips it under prefers-reduced-motion). */
+.theme-transition,
+.theme-transition *,
+.theme-transition *::before,
+.theme-transition *::after {
+    transition: background-color var(--duration-theme) var(--ease),
+                color var(--duration-theme) var(--ease),
+                border-color var(--duration-theme) var(--ease),
+                fill var(--duration-theme) var(--ease),
+                stroke var(--duration-theme) var(--ease) !important;
 }
 
 /* ---- Reset ---- */
@@ -161,8 +232,8 @@ ul, ol { list-style: none; }
 }
 
 .btn--primary {
-    background: var(--accent);
-    color: var(--bg-primary);
+    background: var(--accent-fill);
+    color: var(--on-accent);
     font-size: 0.9rem;
     font-weight: 700;
     padding: 18px 44px;
@@ -172,8 +243,8 @@ ul, ol { list-style: none; }
 }
 
 .btn--primary:hover {
-    background: #b91c1c;
-    box-shadow: 0 8px 32px rgba(220, 38, 38, 0.35);
+    background: var(--accent-fill-hover);
+    box-shadow: 0 8px 32px var(--accent-glow-strong);
 }
 
 .btn--outline {
@@ -200,10 +271,10 @@ ul, ol { list-style: none; }
 }
 
 .nav.scrolled {
-    background: rgba(255, 255, 255, 0.92);
+    background: var(--nav-scrolled-bg);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    border-bottom: 1px solid rgba(15, 15, 15, 0.06);
+    border-bottom: 1px solid var(--nav-scrolled-border);
     padding: 16px 0;
 }
 
@@ -263,6 +334,84 @@ ul, ol { list-style: none; }
 
 .nav__hamburger.active span:last-child {
     transform: rotate(-45deg) translate(6.5px, -6.5px);
+}
+
+/* ---- Nav actions: theme toggle + menu button ---- */
+.nav__actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.theme-toggle {
+    position: relative;
+    z-index: 200; /* stays usable above the open menu overlay */
+    display: inline-grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 1px solid var(--border-subtle);
+    border-radius: 50%;
+    /* Own frosted surface so it stays legible over the dark hero photo */
+    background-color: var(--nav-scrolled-bg);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+    color: var(--off-white);
+    cursor: pointer;
+    transition: color 0.2s var(--ease), border-color 0.2s var(--ease),
+                background-color 0.2s var(--ease), transform 0.2s var(--ease);
+}
+
+.theme-toggle:hover {
+    color: var(--accent);
+    border-color: var(--border-medium);
+    background-image: linear-gradient(var(--accent-dim), var(--accent-dim));
+}
+
+.theme-toggle:active {
+    transform: scale(0.92);
+}
+
+.theme-toggle:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 50%;
+}
+
+.theme-toggle svg {
+    grid-area: 1 / 1;
+    width: 18px;
+    height: 18px;
+    transition: transform 0.4s var(--ease-out), opacity 0.25s var(--ease);
+}
+
+/* Show the icon of the theme you would switch to */
+.theme-toggle__sun {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.6);
+}
+
+:root[data-theme="dark"] .theme-toggle__sun {
+    opacity: 1;
+    transform: none;
+}
+
+:root[data-theme="dark"] .theme-toggle__moon {
+    opacity: 0;
+    transform: rotate(90deg) scale(0.6);
+}
+
+/* Tilt only the visible icon on hover */
+:root:not([data-theme="dark"]) .theme-toggle:hover .theme-toggle__moon,
+:root[data-theme="dark"] .theme-toggle:hover .theme-toggle__sun {
+    transform: rotate(-15deg);
+}
+
+/* Keep the icon swap animating during the theme cross-fade */
+.theme-transition .theme-toggle svg {
+    transition: transform 0.4s var(--ease-out), opacity 0.25s var(--ease) !important;
 }
 
 
@@ -332,7 +481,8 @@ ul, ol { list-style: none; }
     color: var(--accent);
 }
 
-.menu-overlay__link:hover {
+.menu-overlay__link:hover,
+.menu-overlay__link.is-active {
     color: var(--accent);
 }
 
@@ -395,12 +545,12 @@ ul, ol { list-style: none; }
     inset: 0;
     z-index: 1;
     background-image:
-        linear-gradient(rgba(220, 38, 38, 0.06) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(220, 38, 38, 0.06) 1px, transparent 1px);
+        linear-gradient(var(--hero-grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--hero-grid-line) 1px, transparent 1px);
     background-size: 60px 60px;
     mask-image: radial-gradient(ellipse 80% 60% at 50% 50%, black 20%, transparent 100%);
     -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 50%, black 20%, transparent 100%);
-    mix-blend-mode: multiply;
+    mix-blend-mode: var(--hero-grid-blend);
     opacity: 0.6;
 }
 
@@ -409,10 +559,10 @@ ul, ol { list-style: none; }
     inset: 0;
     z-index: 1;
     background: linear-gradient(90deg,
-        rgba(255, 255, 255, 0.85) 0%,
-        rgba(255, 255, 255, 0.55) 30%,
-        rgba(255, 255, 255, 0.1) 55%,
-        rgba(255, 255, 255, 0) 75%);
+        rgba(var(--hero-veil-rgb), 0.85) 0%,
+        rgba(var(--hero-veil-rgb), 0.55) 30%,
+        rgba(var(--hero-veil-rgb), 0.1) 55%,
+        rgba(var(--hero-veil-rgb), 0) 75%);
     pointer-events: none;
 }
 
@@ -511,7 +661,7 @@ ul, ol { list-style: none; }
 .hero__scroll-line {
     width: 2px;
     height: 64px;
-    background: rgba(220, 38, 38, 0.22);
+    background: var(--accent-line);
     position: relative;
     overflow: hidden;
     border-radius: 2px;
@@ -619,7 +769,7 @@ ul, ol { list-style: none; }
 .about__story {
     font-size: 1.15rem;
     line-height: 1.85;
-    color: rgba(26, 26, 26, 0.78);
+    color: var(--text-story);
     max-width: 800px;
 }
 
@@ -672,7 +822,7 @@ ul, ol { list-style: none; }
 }
 
 .skills__banner {
-    background: var(--bg-elevated);
+    background: var(--bg-band);
     padding: 50px 0;
     border-top: 1px solid var(--border-subtle);
     border-bottom: 1px solid var(--border-subtle);
@@ -734,14 +884,14 @@ ul, ol { list-style: none; }
     font-weight: 500;
     padding: 6px 14px;
     background: var(--accent-dim);
-    color: var(--accent);
+    color: var(--accent-ink);
     border-radius: 100px;
     letter-spacing: 0.02em;
     transition: background 0.2s var(--ease);
 }
 
 .skills__tag:hover {
-    background: rgba(220, 38, 38, 0.18);
+    background: var(--accent-dim-hover);
 }
 
 
@@ -850,7 +1000,7 @@ ul, ol { list-style: none; }
     font-weight: 500;
     padding: 4px 12px;
     background: var(--accent-dim);
-    color: var(--accent);
+    color: var(--accent-ink);
     border-radius: 100px;
     letter-spacing: 0.02em;
 }
@@ -924,15 +1074,15 @@ ul, ol { list-style: none; }
     font-weight: 600;
     letter-spacing: 0.05em;
     text-transform: uppercase;
-    color: var(--accent);
+    color: var(--accent-ink);
     padding: 4px 12px;
     background: var(--accent-dim);
     border-radius: 100px;
 }
 
 .certifications__card-status--progress {
-    color: #b45309;
-    background: rgba(245, 158, 11, 0.14);
+    color: var(--status-progress);
+    background: var(--status-progress-bg);
 }
 
 .certifications__card--placeholder {
@@ -1098,7 +1248,7 @@ ul, ol { list-style: none; }
 }
 
 .footer__link--accent:hover {
-    color: #b91c1c;
+    color: var(--accent-hover);
 }
 
 .footer__bottom {
@@ -1266,9 +1416,9 @@ ul, ol { list-style: none; }
 
     .hero__overlay {
         background: linear-gradient(180deg,
-            rgba(255, 255, 255, 0.2) 0%,
-            rgba(255, 255, 255, 0.4) 55%,
-            rgba(255, 255, 255, 0.92) 100%);
+            rgba(var(--hero-veil-rgb), 0.2) 0%,
+            rgba(var(--hero-veil-rgb), 0.4) 55%,
+            rgba(var(--hero-veil-rgb), 0.92) 100%);
     }
 
     .hero__content {

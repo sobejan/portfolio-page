@@ -113,9 +113,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (entry.isIntersecting) {
                 const id = entry.target.id;
                 menuLinks.forEach(link => {
-                    link.style.color = link.getAttribute('href') === `#${id}`
-                        ? '#64ffda'
-                        : '';
+                    link.classList.toggle('is-active', link.getAttribute('href') === `#${id}`);
                 });
             }
         });
