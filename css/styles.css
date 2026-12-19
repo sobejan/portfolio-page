@@ -65,6 +65,17 @@ a {
     text-decoration: none;
 }
 
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+    border-radius: 4px;
+}
+
+/* Keep section tops clear of the fixed nav when jumping to an anchor */
+section[id] {
+    scroll-margin-top: var(--nav-height);
+}
+
 img {
     display: block;
     max-width: 100%;
@@ -183,7 +194,7 @@ ul, ol { list-style: none; }
     top: 0;
     left: 0;
     width: 100%;
-    z-index: 100;
+    z-index: 160; /* above .menu-overlay (150) so the toggle can close it */
     padding: 24px 0;
     transition: all 0.5s var(--ease);
 }
@@ -364,7 +375,7 @@ ul, ol { list-style: none; }
     position: absolute;
     inset: 0;
     z-index: 0;
-    background-image: url('../assets/images/hero-image.jpg');
+    background-image: url('../assets/images/hero-desktop.webp');
     background-size: cover;
     background-position: center 22%;
     background-repeat: no-repeat;
@@ -452,9 +463,8 @@ ul, ol { list-style: none; }
     line-height: 1.65;
     letter-spacing: -0.02em;
     color: var(--text-secondary);
-    max-width: none;
+    max-width: 32ch;
     margin: clamp(24px, 3vw, 36px) 0 0;
-    white-space: nowrap;
 }
 
 /* Hero load animation */
@@ -774,7 +784,8 @@ ul, ol { list-style: none; }
     position: relative;
 }
 
-.projects__card:hover {
+.projects__card--link:hover,
+.projects__card--link:focus-visible {
     background: var(--bg-elevated);
     border-color: var(--border-medium);
     transform: translateY(-4px);
@@ -1227,7 +1238,8 @@ ul, ol { list-style: none; }
     }
 
     .hero__portrait {
-        background-position: 78% 18%;
+        background-image: url('../assets/images/hero-mobile.webp');
+        background-position: center 18%;
     }
 
     .hero__overlay {

@@ -4,6 +4,9 @@
 
 document.addEventListener('DOMContentLoaded', () => {
 
+    const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const prefersReducedMotion = () => reducedMotionQuery.matches;
+
     /* --------------------------------------------------
        NAV — scroll background + hamburger toggle
        -------------------------------------------------- */
@@ -20,18 +23,34 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('scroll', handleNavScroll, { passive: true });
     handleNavScroll();
 
-    menuToggle.addEventListener('click', () => {
-        const isOpen = menuOverlay.classList.toggle('active');
-        menuToggle.classList.toggle('active');
+    // Content behind the open menu is made inert so keyboard focus stays in the menu.
+    const pageRegions = [document.getElementById('main'), document.getElementById('footer')]
+        .filter(Boolean);
+    const firstMenuLink = menuOverlay.querySelector('a');
+
+    const setMenuOpen = (isOpen) => {
+        menuOverlay.classList.toggle('active', isOpen);
+        menuToggle.classList.toggle('active', isOpen);
+        menuToggle.setAttribute('aria-expanded', String(isOpen));
+        menuToggle.setAttribute('aria-label', isOpen ? 'Close menu' : 'Open menu');
+        menuOverlay.inert = !isOpen;
+        pageRegions.forEach(region => { region.inert = isOpen; });
         document.body.style.overflowY = isOpen ? 'hidden' : '';
+        if (isOpen && firstMenuLink) firstMenuLink.focus({ preventScroll: true });
+    };
+
+    const isMenuOpen = () => menuOverlay.classList.contains('active');
+
+    menuToggle.addEventListener('click', () => setMenuOpen(!isMenuOpen()));
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape' || !isMenuOpen()) return;
+        setMenuOpen(false);
+        menuToggle.focus();
     });
 
-    document.querySelectorAll('.menu-overlay__link').forEach(link => {
-        link.addEventListener('click', () => {
-            menuOverlay.classList.remove('active');
-            menuToggle.classList.remove('active');
-            document.body.style.overflowY = '';
-        });
+    menuOverlay.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', () => setMenuOpen(false));
     });
 
 
@@ -45,7 +64,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const target = document.querySelector(targetId);
             if (!target) return;
             e.preventDefault();
-            target.scrollIntoView({ behavior: 'smooth' });
+            target.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
         });
     });
 
@@ -111,13 +130,15 @@ document.addEventListener('DOMContentLoaded', () => {
     /* --------------------------------------------------
        TERMINAL CURSOR BLINK
        -------------------------------------------------- */
+    const CURSOR_BLINK_MS = 530;
     const cursors = document.querySelectorAll('.hero__cursor');
     let visible = true;
     setInterval(() => {
-        visible = !visible;
+        // With reduced motion the cursor simply stays visible.
+        visible = prefersReducedMotion() ? true : !visible;
         cursors.forEach(c => {
             c.style.opacity = visible ? '1' : '0';
         });
-    }, 530);
+    }, CURSOR_BLINK_MS);
 
 });
