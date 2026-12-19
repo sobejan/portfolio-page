@@ -93,7 +93,7 @@
                     <span class="about__stat-label">Network & IT Student</span>
                 </div>
                 <div class="about__stat">
-                    <span class="about__stat-num">2</span>
+                    <span class="about__stat-num">5</span>
                     <span class="about__stat-label">Real Projects Built</span>
                 </div>
                 <div class="about__stat">
@@ -200,7 +200,7 @@
             <div class="projects__header">
                 <span class="label">Portfolio</span>
                 <h2 class="section-title">Featured Projects</h2>
-                <p class="projects__subtitle">Real projects and lab work built to develop hands-on skills in infrastructure, automation, and network operations.</p>
+                <p class="projects__subtitle">Real projects and lab work built to develop hands-on skills in infrastructure, security, automation, and web development.</p>
             </div>
             <div class="projects__grid">
                 <a href="https://github.com/sobejan/homelab" target="_blank" rel="noopener noreferrer" class="projects__card projects__card--link">
@@ -214,9 +214,48 @@
                         <span>Tailscale</span>
                         <span>Networking</span>
                     </div>
+                    <span class="projects__card-link">View on GitHub &#8599;</span>
+                </a>
+                <a href="https://github.com/sobejan/otp-unbundle" target="_blank" rel="noopener noreferrer" class="projects__card projects__card--link">
+                    <div class="projects__card-number">02</div>
+                    <h3 class="projects__card-title">otp-unbundle: 2FA Export Decoder</h3>
+                    <p class="projects__card-text">Decodes Google Authenticator's export QR codes, which only Google's own app can read, into a setup key, standard otpauth URI and individual QR code for every account. Ships as a Python CLI and a React web app that runs fully offline, with a strict Content Security Policy that stops the page from making any network request.</p>
+                    <div class="projects__card-tags">
+                        <span>Python</span>
+                        <span>React</span>
+                        <span>TOTP / 2FA</span>
+                        <span>CSP</span>
+                        <span>Security</span>
+                    </div>
+                    <span class="projects__card-link">View on GitHub &#8599;</span>
                 </a>
                 <article class="projects__card">
-                    <div class="projects__card-number">02</div>
+                    <div class="projects__card-number">03</div>
+                    <h3 class="projects__card-title">LeVault Records CRM</h3>
+                    <p class="projects__card-text">Private portal for a record label, with separate admin and artist views. Tracks every song from idea to release, plus calendars, streaming and social stats, split sheets and contracts. Runs on Cloudflare Workers with a D1 database and R2 file storage, enforces access rules in server code, and exposes a read-only REST API with personal API keys.</p>
+                    <div class="projects__card-tags">
+                        <span>TypeScript</span>
+                        <span>React</span>
+                        <span>Cloudflare Workers</span>
+                        <span>SQL</span>
+                        <span>Access Control</span>
+                    </div>
+                    <span class="projects__card-link projects__card-link--muted">Private codebase</span>
+                </article>
+                <a href="https://levault.link" target="_blank" rel="noopener noreferrer" class="projects__card projects__card--link">
+                    <div class="projects__card-number">04</div>
+                    <h3 class="projects__card-title">LeVault Smart Links</h3>
+                    <p class="projects__card-text">A landing page for each release at levault.link, with cover art and a button for every streaming service. From a single Spotify or Apple Music link, a Node build script finds the track on the other services and generates a fast static page, served from Cloudflare with security and caching headers.</p>
+                    <div class="projects__card-tags">
+                        <span>JavaScript</span>
+                        <span>Node.js</span>
+                        <span>Cloudflare</span>
+                        <span>Automation</span>
+                    </div>
+                    <span class="projects__card-link">Visit levault.link &#8599;</span>
+                </a>
+                <article class="projects__card">
+                    <div class="projects__card-number">05</div>
                     <h3 class="projects__card-title">Python Beat Grid Auditing CLI</h3>
                     <p class="projects__card-text">Built a Python command-line tool that scans a Serato DJ library, reads track metadata, and flags files with missing beat grids. Designed around a keyword tagging system using Serato's comment field and smart crates for automated library organization.</p>
                     <div class="projects__card-tags">
