@@ -110,31 +110,28 @@
     <section class="about" id="about" aria-labelledby="about-title">
         <div class="container">
             <div class="about__grid">
-                <div class="about__rail">
-                    <div class="about__meta">
-                        <p class="about__index">01 — About</p>
-                        <p class="about__status"><span class="about__status-dot" aria-hidden="true"></span>Open to co-op · Summer 2027</p>
-                    </div>
-                    <div class="about__spec">
-                        <div class="about__spec-bar" aria-hidden="true">
-                            <span class="about__spec-dot"></span><span class="about__spec-dot"></span><span class="about__spec-dot"></span>
-                            <span class="about__spec-title">whoami</span>
-                        </div>
-                        <dl class="about__spec-list">
-                            <div class="about__spec-row"><dt>role</dt><dd>Network &amp; IT Security student</dd></div>
-                            <div class="about__spec-row"><dt>school</dt><dd>Ontario Tech University</dd></div>
-                            <div class="about__spec-row"><dt>focus</dt><dd>network&nbsp;security / cloud&nbsp;infra / IT&nbsp;ops</dd></div>
-                            <div class="about__spec-row"><dt>lab</dt><dd>Proxmox · Docker · Tailscale</dd></div>
-                        </dl>
+                <div class="about__body">
+                    <h2 class="about__title" id="about-title" data-reveal-lines>I learn security on my own network.</h2>
+                    <p class="about__story">I'm Sobejan Srikanthan, a Network and IT Security student at Ontario Tech University. At home I run an Ubuntu server with self-hosted services in Docker, reachable only over Tailscale, with intrusion detection and monitoring on top. I also write Python scripts to automate repetitive technical work.</p>
+                    <div class="about__next">
+                        <p class="about__avail">Looking for a <strong>co-op or internship for summer 2027</strong> in network security, cloud infrastructure or IT operations.</p>
+                        <a href="mailto:info@sobejan.com" class="btn btn--outline about__cta">Email me</a>
                     </div>
                 </div>
 
-                <div class="about__body">
-                    <h2 class="about__title" id="about-title" data-reveal-lines>Building the Backbone <br>of Digital Systems</h2>
-                    <p class="about__lede" data-reveal-lines>I focus on how systems are built, how they fail, and <span class="about__accent">how to secure them</span>, from the network layer up.</p>
-                    <p class="about__story">I'm Sobejan Srikanthan, a Network and IT Security student at Ontario Tech University. Outside of coursework I build real things. I run a <strong>self-hosted Proxmox homelab</strong> with a full Docker stack, remote access via Tailscale VPN, and uptime monitoring across services. I also write Python tooling to automate repetitive technical workflows.</p>
-                    <p class="about__story">I'm currently seeking <strong>co-op and internship opportunities for summer 2027</strong> in network security, cloud infrastructure, or IT operations.</p>
-                </div>
+                <figure class="about__lab" aria-labelledby="about-lab-caption">
+                    <!-- Homelab evidence slot: swap this stack for a screenshot of a
+                         Grafana dashboard when one is ready, e.g.
+                         <img src="assets/images/homelab.webp" width="960" height="640" alt="…" loading="lazy"> -->
+                    <ol class="about__stack">
+                        <li class="about__layer"><span class="about__layer-name">Uptime Kuma + ntfy</span><span class="about__layer-role">push alerts on outages</span></li>
+                        <li class="about__layer"><span class="about__layer-name">Prometheus, Loki, Grafana</span><span class="about__layer-role">metrics, logs and dashboards</span></li>
+                        <li class="about__layer"><span class="about__layer-name">Suricata + CrowdSec</span><span class="about__layer-role">intrusion and abuse detection</span></li>
+                        <li class="about__layer"><span class="about__layer-name">Caddy</span><span class="about__layer-role">the only way in, with TLS</span></li>
+                        <li class="about__layer"><span class="about__layer-name">Tailscale</span><span class="about__layer-role">no ports open on the router</span></li>
+                    </ol>
+                    <figcaption class="about__lab-caption" id="about-lab-caption">My homelab, from the network layer up. <a href="https://github.com/sobejan/homelab" target="_blank" rel="noopener noreferrer">See the configs</a></figcaption>
+                </figure>
             </div>
         </div>
     </section>
@@ -239,14 +236,14 @@
             <div class="projects__grid">
                 <a href="https://github.com/sobejan/homelab" target="_blank" rel="noopener noreferrer" class="projects__card projects__card--link">
                     <div class="projects__card-number">01</div>
-                    <h3 class="projects__card-title">Proxmox Homelab Infrastructure</h3>
-                    <p class="projects__card-text">Built a self-hosted home lab on Proxmox running an Ubuntu Server VM with a full Docker stack: Homepage, Portainer, Uptime Kuma, Scrutiny, and Speedtest Tracker. Configured Tailscale VPN for secure remote access, Samba shares for networked file storage, and a Seagate IronWolf drive passthrough for persistent storage.</p>
+                    <h3 class="projects__card-title">Self-Hosted Security Homelab</h3>
+                    <p class="projects__card-text">An Ubuntu server running self-hosted services in Docker with no ports open on the router. Everything is reached over Tailscale or the home LAN through a Caddy reverse proxy with a wildcard TLS certificate. Suricata and CrowdSec watch for intrusions and abuse, Prometheus, Loki and Grafana collect metrics and logs, and Uptime Kuma sends alerts through ntfy. Backups run nightly.</p>
                     <div class="projects__card-tags">
-                        <span>Proxmox</span>
                         <span>Docker</span>
                         <span>Linux</span>
                         <span>Tailscale</span>
-                        <span>Networking</span>
+                        <span>Suricata</span>
+                        <span>Grafana</span>
                     </div>
                     <span class="projects__card-link">View on GitHub &#8599;</span>
                 </a>
