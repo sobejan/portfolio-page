@@ -384,30 +384,66 @@
         </div>
     </section>
 
-    <!-- ========== CONTACT SECTION ========== -->
-    <section class="contact" id="contact">
+    <!-- ========== CONTACT SECTION ==========
+         Handshake field: js/contact-field.js draws a dot lattice behind the
+         content that the cursor pushes, pings ripple through, and that
+         runs a packet line from the heading to a hovered or focused link. -->
+    <section class="contact contact--field" id="contact">
+        <canvas class="contact__field" aria-hidden="true"></canvas>
         <div class="container">
             <div class="contact__content">
                 <span class="label">Get in Touch</span>
-                <h2 class="section-title section-title--xl">Let's Connect<span class="hero__cursor">_</span></h2>
+                <h2 class="section-title section-title--xl contact__title">Let's Connect<span class="hero__cursor">_</span></h2>
                 <p class="body-text contact__desc">I'm actively looking for co-op and internship opportunities for summer 2027 in network security, cloud infrastructure, IT operations, or data and analytics. Reach out and let's talk.</p>
+
+                <div class="contact__term" data-term>
+                    <p class="visually-hidden">$ ping hello@sobejan.com. Reply from sobejan: open to summer 2027 co-op.</p>
+                    <p class="contact__term-row" aria-hidden="true">
+                        <span class="contact__term-ghost"><span class="contact__term-prompt">$</span> ping hello@sobejan.com</span>
+                        <span class="contact__term-typed"><span class="contact__term-prompt">$</span> <span data-type="ping hello@sobejan.com"></span></span>
+                    </p>
+                    <p class="contact__term-row contact__term-row--reply" aria-hidden="true">
+                        <span class="contact__term-ghost">reply from sobejan: open to summer 2027 co-op ✓</span>
+                        <span class="contact__term-typed"><span data-type="reply from sobejan: open to summer 2027 co-op"></span> <span class="contact__term-ok">✓</span></span>
+                    </p>
+                </div>
+
                 <div class="contact__links">
-                    <a href="mailto:hello@sobejan.com" class="contact__link">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg>
-                        hello@sobejan.com
-                    </a>
-                    <a href="assets/Sobejan_Srikanthan_Resume.pdf" download class="contact__link" aria-label="Download résumé (PDF)">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
-                        Résumé
-                    </a>
-                    <a href="https://www.linkedin.com/in/sobejan" target="_blank" rel="noopener noreferrer" class="contact__link">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 2h-17A1.5 1.5 0 002 3.5v17A1.5 1.5 0 003.5 22h17a1.5 1.5 0 001.5-1.5v-17A1.5 1.5 0 0020.5 2zM8 19H5v-9h3zM6.5 8.25A1.75 1.75 0 118.3 6.5a1.78 1.78 0 01-1.8 1.75zM19 19h-3v-4.74c0-1.42-.6-1.93-1.38-1.93A1.74 1.74 0 0013 14.19V19h-3v-9h2.9v1.3a3.11 3.11 0 012.7-1.4c1.55 0 3.36.86 3.36 3.66z"/></svg>
-                        LinkedIn
-                    </a>
-                    <a href="https://github.com/sobejan" target="_blank" rel="noopener noreferrer" class="contact__link">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
-                        GitHub
-                    </a>
+                    <div class="hello">
+                        <a href="mailto:hello@sobejan.com" class="hello__link" data-port>
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg>
+                            <span class="hello__addr">hello@sobejan.com</span>
+                        </a>
+                        <button type="button" class="hello__copy" data-copy="hello@sobejan.com" data-port aria-label="Copy email address hello@sobejan.com">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                            <span class="hello__copy-label" aria-hidden="true">Copy</span>
+                        </button>
+                        <span class="visually-hidden" data-copy-status aria-live="polite"></span>
+                    </div>
+
+                    <ul class="ports">
+                        <li>
+                            <a href="assets/Sobejan_Srikanthan_Resume.pdf" download class="port" data-port aria-label="Download résumé (PDF)">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+                                Résumé
+                                <span class="port__tag" aria-hidden="true">:21</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://www.linkedin.com/in/sobejan" target="_blank" rel="noopener noreferrer" class="port" data-port>
+                                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 2h-17A1.5 1.5 0 002 3.5v17A1.5 1.5 0 003.5 22h17a1.5 1.5 0 001.5-1.5v-17A1.5 1.5 0 0020.5 2zM8 19H5v-9h3zM6.5 8.25A1.75 1.75 0 118.3 6.5a1.78 1.78 0 01-1.8 1.75zM19 19h-3v-4.74c0-1.42-.6-1.93-1.38-1.93A1.74 1.74 0 0013 14.19V19h-3v-9h2.9v1.3a3.11 3.11 0 012.7-1.4c1.55 0 3.36.86 3.36 3.66z"/></svg>
+                                LinkedIn
+                                <span class="port__tag" aria-hidden="true">:443</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://github.com/sobejan" target="_blank" rel="noopener noreferrer" class="port" data-port>
+                                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+                                GitHub
+                                <span class="port__tag" aria-hidden="true">:22</span>
+                            </a>
+                        </li>
+                    </ul>
                 </div>
             </div>
         </div>
@@ -451,5 +487,6 @@
     <script src="js/skills-flow.js" defer></script>
     <script src="js/projects-radar.js" defer></script>
     <script src="js/certifications-subnets.js" defer></script>
+    <script src="js/contact-field.js" defer></script>
 </body>
 </html>

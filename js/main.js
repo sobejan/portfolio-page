@@ -283,4 +283,90 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    /* --------------------------------------------------
+       CONTACT: copy the address, and type the ping once in view
+       -------------------------------------------------- */
+    const COPIED_MS = 1600;
+    const copyButton = document.querySelector('.hello__copy');
+    const copyStatus = document.querySelector('[data-copy-status]');
+
+    // execCommand covers pages served without the async clipboard (file://, old Safari).
+    const copyText = async (text) => {
+        if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+        const field = Object.assign(document.createElement('textarea'), { value: text, readOnly: true });
+        field.style.cssText = 'position:fixed;opacity:0';
+        document.body.append(field);
+        field.select();
+        const isCopied = document.execCommand('copy');
+        field.remove();
+        if (!isCopied) throw new Error('execCommand copy was refused');
+    };
+
+    if (copyButton && copyStatus) {
+        const label = copyButton.querySelector('.hello__copy-label');
+        let resetTimer;
+        const show = (text, state) => {
+            clearTimeout(resetTimer);
+            label.textContent = text;
+            copyButton.dataset.state = state;
+            copyStatus.textContent = state === 'copied' ? 'Email address copied' : 'Copy failed. Select the address to copy it.';
+            resetTimer = setTimeout(() => {
+                label.textContent = 'Copy';
+                delete copyButton.dataset.state;
+                copyStatus.textContent = '';
+            }, COPIED_MS);
+        };
+        copyButton.addEventListener('click', () => {
+            copyText(copyButton.dataset.copy)
+                .then(() => show('Copied \u2713', 'copied'))
+                .catch((err) => {
+                    console.warn('Copying the email address failed.', err);
+                    show('Copy failed', 'failed');
+                });
+        });
+    }
+
+    const TYPE_CMD_MS = 55;
+    const TYPE_REPLY_MS = 22;
+    const REPLY_DELAY_MS = 520;
+    const term = document.querySelector('[data-term]');
+
+    const typeInto = (el, ms) => new Promise((resolve) => {
+        const text = el.dataset.type;
+        let i = 0;
+        const tick = () => {
+            el.textContent = text.slice(0, ++i);
+            if (i < text.length) setTimeout(tick, ms);
+            else resolve();
+        };
+        tick();
+    });
+
+    const runTerm = async () => {
+        const [cmd, reply] = term.querySelectorAll('[data-type]');
+        term.dataset.state = 'cmd';
+        await typeInto(cmd, TYPE_CMD_MS);
+        await new Promise((resolve) => setTimeout(resolve, REPLY_DELAY_MS));
+        term.dataset.state = 'reply';
+        await typeInto(reply, TYPE_REPLY_MS);
+        term.dataset.state = 'done';
+    };
+
+    if (term) {
+        const finish = () => {
+            term.querySelectorAll('[data-type]').forEach((el) => { el.textContent = el.dataset.type; });
+            term.dataset.state = 'done';
+        };
+        if (prefersReducedMotion() || !('IntersectionObserver' in window)) {
+            finish();
+        } else {
+            const termObserver = new IntersectionObserver((entries) => {
+                if (!entries[0].isIntersecting) return;
+                termObserver.disconnect();
+                runTerm();
+            }, { threshold: 0.6 });
+            termObserver.observe(term);
+        }
+    }
+
 });
