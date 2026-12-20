@@ -34,6 +34,7 @@
     --status-progress: #b45309;
     --status-progress-bg: rgba(245, 158, 11, 0.14);
     --nav-scrolled-bg: rgba(255, 255, 255, 0.92);
+    --nav-scrim: rgba(255, 255, 255, 0.82);     /* top fade behind the bar over the hero */
     --nav-scrolled-border: rgba(15, 15, 15, 0.06);
     --hero-veil-rgb: 255, 255, 255;  /* hero gradient wash, used as rgba(var(), a) */
     --hero-grid-line: rgba(220, 38, 38, 0.06);
@@ -90,6 +91,7 @@
     --status-progress: #fbbf24;
     --status-progress-bg: rgba(245, 158, 11, 0.16);
     --nav-scrolled-bg: rgba(18, 18, 20, 0.86);
+    --nav-scrim: rgba(18, 18, 20, 0.6);
     --nav-scrolled-border: rgba(255, 255, 255, 0.07);
     --hero-veil-rgb: 18, 18, 20;
     --hero-grid-line: rgba(244, 106, 106, 0.07);
@@ -285,6 +287,22 @@ ul, ol { list-style: none; }
     transition: all 0.5s var(--ease);
 }
 
+/* Soft fade from the page colour behind the bar while it sits over the hero
+   photo, so bare links and icons stay legible; the frosted bar replaces it */
+.nav::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 -60% 0;
+    z-index: -1;
+    background: linear-gradient(to bottom, var(--nav-scrim) 0%, transparent 100%);
+    pointer-events: none;
+    transition: opacity 0.5s var(--ease);
+}
+
+.nav.scrolled::before {
+    opacity: 0;
+}
+
 .nav.scrolled {
     background: var(--nav-scrolled-bg);
     backdrop-filter: blur(12px);
@@ -350,15 +368,76 @@ ul, ol { list-style: none; }
     transform: translateY(calc((var(--line-gap) + 1.5px) / -2)) rotate(-45deg);
 }
 
-/* ---- Nav actions: theme toggle + menu button ---- */
+/* ---- Nav actions: inline links + theme toggle + menu button ---- */
 .nav__actions {
     display: flex;
     align-items: center;
     gap: 12px;
 }
 
-/* Shared frosted round surface for both nav buttons, so they stay
-   legible over any part of the hero photo in either theme */
+/* Inline links replace the menu button once the row fits (see breakpoint below) */
+.nav__links {
+    display: none;
+    align-items: center;
+    gap: clamp(20px, 2.4vw, 36px);
+}
+
+/* Hairline divider between the links and the theme toggle */
+.nav__links::after {
+    content: '';
+    width: 1px;
+    height: 14px;
+    margin-left: clamp(4px, 0.8vw, 12px);
+    background: var(--off-white);
+    opacity: 0.25;
+}
+
+.nav__link {
+    position: relative;
+    padding: 6px 0;
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    color: var(--off-white);
+    opacity: 0.72;
+    transition: opacity 0.25s var(--ease), color 0.25s var(--ease);
+}
+
+/* Underline draws in from the left on hover, retracts to the right */
+.nav__link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1.5px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.4s var(--ease-out);
+}
+
+.nav__link:hover,
+.nav__link.is-active {
+    opacity: 1;
+    color: var(--white);
+}
+
+.nav__link:hover::after,
+.nav__link.is-active::after {
+    transform: scaleX(1);
+    transform-origin: left;
+}
+
+.nav__link:focus-visible {
+    opacity: 1;
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+    border-radius: 2px;
+}
+
+/* Bare icon buttons: no surface, just the glyph with a generous hit area */
 .theme-toggle,
 .nav__hamburger {
     --nav-btn-size: 40px;
@@ -370,23 +449,16 @@ ul, ol { list-style: none; }
     width: var(--nav-btn-size);
     height: var(--nav-btn-size);
     padding: 0;
-    border: 1px solid var(--border-subtle);
-    border-radius: 50%;
-    background-color: var(--nav-scrolled-bg);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+    border: 0;
+    background: none;
     color: var(--off-white);
     cursor: pointer;
-    transition: color 0.2s var(--ease), border-color 0.2s var(--ease),
-                background-color 0.2s var(--ease), transform 0.2s var(--ease);
+    transition: color 0.2s var(--ease), transform 0.2s var(--ease);
 }
 
 .theme-toggle:hover,
 .nav__hamburger:hover {
     color: var(--accent);
-    border-color: var(--border-medium);
-    background-image: linear-gradient(var(--accent-dim), var(--accent-dim));
 }
 
 .theme-toggle:active,
@@ -397,8 +469,19 @@ ul, ol { list-style: none; }
 .theme-toggle:focus-visible,
 .nav__hamburger:focus-visible {
     outline: 2px solid var(--accent);
-    outline-offset: 3px;
-    border-radius: 50%;
+    outline-offset: -2px;
+    border-radius: 6px;
+}
+
+/* Desktop + tablet: links sit in the bar, the menu button goes away */
+@media (min-width: 700px) {
+    .nav__links {
+        display: flex;
+    }
+
+    .nav__hamburger {
+        display: none;
+    }
 }
 
 .theme-toggle svg {

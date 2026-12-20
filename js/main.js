@@ -55,6 +55,12 @@ document.addEventListener('DOMContentLoaded', () => {
         link.addEventListener('click', () => setMenuOpen(false));
     });
 
+    // Inline links take over from 700px up; don't leave the overlay open behind them.
+    const inlineNavQuery = window.matchMedia('(min-width: 700px)');
+    inlineNavQuery.addEventListener('change', (e) => {
+        if (e.matches && isMenuOpen()) setMenuOpen(false);
+    });
+
 
     /* --------------------------------------------------
        SMOOTH SCROLL for anchor links
@@ -224,14 +230,17 @@ document.addEventListener('DOMContentLoaded', () => {
        ACTIVE NAV SECTION TRACKING
        -------------------------------------------------- */
     const sections = document.querySelectorAll('section[id]');
-    const menuLinks = document.querySelectorAll('.menu-overlay__link');
+    const menuLinks = document.querySelectorAll('.menu-overlay__link, .nav__link');
 
     const sectionObserver = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
                 const id = entry.target.id;
                 menuLinks.forEach(link => {
-                    link.classList.toggle('is-active', link.getAttribute('href') === `#${id}`);
+                    const isCurrent = link.getAttribute('href') === `#${id}`;
+                    link.classList.toggle('is-active', isCurrent);
+                    if (isCurrent) link.setAttribute('aria-current', 'true');
+                    else link.removeAttribute('aria-current');
                 });
             }
         });
