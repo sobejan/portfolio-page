@@ -6,6 +6,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     const prefersReducedMotion = () => reducedMotionQuery.matches;
+    const RESPLIT_DEBOUNCE_MS = 150;
+    const originalLineMarkup = new Map();
 
     /* --------------------------------------------------
        NAV — scroll background + hamburger toggle
@@ -73,8 +75,9 @@ document.addEventListener('DOMContentLoaded', () => {
        SCROLL REVEAL ANIMATION
        -------------------------------------------------- */
     const revealElements = document.querySelectorAll(
-        '.about__story, .about__stat, .skills__category, .projects__card, .certifications__card, .contact__content'
+        '.about__story, .about__spec, .skills__category, .projects__card, .certifications__card, .contact__content'
     );
+    const lineRevealElements = [...document.querySelectorAll('[data-reveal-lines]')];
 
     // Without IntersectionObserver, everything simply stays visible.
     if ('IntersectionObserver' in window) {
@@ -88,6 +91,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (entry.isIntersecting) {
                     entry.target.classList.add('revealed');
                     revealObserver.unobserve(entry.target);
+                    if (entry.target.hasAttribute('data-reveal-lines')) restoreAfterReveal(entry.target);
                 }
             });
         }, {
@@ -99,6 +103,120 @@ document.addEventListener('DOMContentLoaded', () => {
             el.classList.add('reveal-on-scroll');
             revealObserver.observe(el);
         });
+
+        // Line-by-line reveal is motion only: with reduced motion the text stays as written.
+        if (!prefersReducedMotion()) {
+            window.addEventListener('beforeprint', () => {
+                lineRevealElements.forEach(el => el.classList.add('revealed'));
+            });
+            lineRevealElements.forEach(el => revealObserver.observe(el));
+            document.fonts.ready.then(() => lineRevealElements.forEach(splitLines));
+            window.addEventListener('resize', debounce(resplitUnrevealed, RESPLIT_DEBOUNCE_MS));
+        }
+    }
+
+
+    /* --------------------------------------------------
+       LINE REVEAL — wraps each rendered line of [data-reveal-lines]
+       in a mask so CSS can slide it up. The original markup is put
+       back once the reveal ends, so later reflows stay natural.
+       -------------------------------------------------- */
+    function debounce(fn, ms) {
+        let timer;
+        return (...args) => {
+            clearTimeout(timer);
+            timer = setTimeout(() => fn(...args), ms);
+        };
+    }
+
+    function snapshotNodes(el) {
+        return [...el.childNodes].map(node => node.cloneNode(true));
+    }
+
+    function restoreOriginal(el) {
+        el.replaceChildren(...originalLineMarkup.get(el).map(node => node.cloneNode(true)));
+        el.classList.remove('is-split');
+    }
+
+    // Wrap every word in a span, in place, so the browser's own line breaks can be read.
+    // Words inside a styled child (e.g. the accent phrase) carry that child's class.
+    function wrapWords(el) {
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        const textNodes = [];
+        while (walker.nextNode()) textNodes.push(walker.currentNode);
+
+        let hasSpaceBefore = false;
+        textNodes.forEach(node => {
+            const inheritedClass = node.parentElement === el ? '' : node.parentElement.className;
+            const fragment = document.createDocumentFragment();
+            node.textContent.split(/(\s+)/).filter(Boolean).forEach(part => {
+                if (/^\s+$/.test(part)) {
+                    hasSpaceBefore = true;
+                    fragment.append(part);
+                    return;
+                }
+                const word = document.createElement('span');
+                word.dataset.word = '';
+                word.dataset.space = hasSpaceBefore ? '1' : '';
+                if (inheritedClass) word.className = inheritedClass;
+                word.textContent = part;
+                fragment.append(word);
+                hasSpaceBefore = false;
+            });
+            node.replaceWith(fragment);
+        });
+        return [...el.querySelectorAll('[data-word]')];
+    }
+
+    function groupByLine(words) {
+        return words.reduce((lines, word) => {
+            const last = lines[lines.length - 1];
+            if (last && Math.abs(last.top - word.offsetTop) < 2) {
+                return [...lines.slice(0, -1), { top: last.top, words: [...last.words, word] }];
+            }
+            return [...lines, { top: word.offsetTop, words: [word] }];
+        }, []);
+    }
+
+    function buildLine(line, index, lines) {
+        const mask = document.createElement('span');
+        const inner = document.createElement('span');
+        mask.className = 'line-mask';
+        inner.className = 'line';
+        inner.style.setProperty('--line-index', String(index));
+        line.words.forEach((word, i) => {
+            if (i > 0 && word.dataset.space) inner.append(' ');
+            inner.append(word.className ? word : word.textContent);
+        });
+        // A trailing space keeps words apart in the text that screen readers get;
+        // it collapses at the line end, so layout is unchanged.
+        if (index < lines.length - 1) inner.append(' ');
+        mask.append(inner);
+        return mask;
+    }
+
+    function splitLines(el) {
+        if (el.classList.contains('revealed')) return;
+        if (!originalLineMarkup.has(el)) originalLineMarkup.set(el, snapshotNodes(el));
+        const lines = groupByLine(wrapWords(el));
+        el.replaceChildren(...lines.map(buildLine));
+        el.classList.add('is-split');
+    }
+
+    function resplitUnrevealed() {
+        lineRevealElements
+            .filter(el => el.classList.contains('is-split') && !el.classList.contains('revealed'))
+            .forEach(el => {
+                restoreOriginal(el);
+                splitLines(el);
+            });
+    }
+
+    function restoreAfterReveal(el) {
+        const lines = el.querySelectorAll('.line');
+        const lastLine = lines[lines.length - 1];
+        if (!lastLine) return;
+        lastLine.addEventListener('transitionend', () => restoreOriginal(el), { once: true });
     }
 
 
