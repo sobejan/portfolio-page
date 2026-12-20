@@ -808,6 +808,12 @@ ul, ol { list-style: none; }
     font-weight: 600;
 }
 
+.about__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
 .about__cta {
     padding: 14px 28px;
 }
