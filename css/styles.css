@@ -40,6 +40,8 @@
     --hero-grid-blend: multiply;
     --skills-progress: #92400e;                  /* CCNA note: darker amber, AA over the floor grid */
     --skills-text-glow: rgba(255, 255, 255, 0.95); /* white halo hugging lane text */
+    --projects-text-glow: rgba(255, 255, 255, 0.95); /* same halo for project rows */
+    --projects-link: var(--accent-ink);          /* link red, AA over the radar */
     --duration-theme: 300ms;
     --font-display: 'Plus Jakarta Sans', 'Helvetica Neue', 'Segoe UI', Arial, sans-serif;
     --font-body: 'Plus Jakarta Sans', 'Helvetica Neue', 'Segoe UI', Arial, sans-serif;
@@ -92,6 +94,8 @@
     --hero-grid-blend: screen;
     --skills-progress: #fbbf24;
     --skills-text-glow: rgba(255, 255, 255, 0.22);
+    --projects-text-glow: rgba(255, 255, 255, 0.22);
+    --projects-link: var(--accent);
 }
 
 /* Short colour cross-fade while the theme swaps (class added by js/theme.js,
@@ -729,12 +733,6 @@ ul, ol { list-style: none; }
 .skills__category.reveal-on-scroll:nth-child(4) { transition-delay: 0.18s; }
 .skills__category.reveal-on-scroll:nth-child(5) { transition-delay: 0.24s; }
 .skills__category.reveal-on-scroll:nth-child(6) { transition-delay: 0.30s; }
-
-.projects__card.reveal-on-scroll:nth-child(2) { transition-delay: 0.08s; }
-.projects__card.reveal-on-scroll:nth-child(3) { transition-delay: 0.16s; }
-.projects__card.reveal-on-scroll:nth-child(4) { transition-delay: 0.24s; }
-.projects__card.reveal-on-scroll:nth-child(5) { transition-delay: 0.32s; }
-.projects__card.reveal-on-scroll:nth-child(6) { transition-delay: 0.40s; }
 
 .certifications__card.reveal-on-scroll:nth-child(2) { transition-delay: 0.08s; }
 .certifications__card.reveal-on-scroll:nth-child(3) { transition-delay: 0.16s; }
@@ -1385,112 +1383,461 @@ a.stack__chip:active {
 
 /* ==========================
    PROJECTS SECTION
+   Route sheets: each project is an editorial row with a short trace of
+   how its data moves. js/projects-radar.js draws a slow radar sweep
+   behind the rows. The trace pulse is CSS only (clip-path + opacity).
    ========================== */
 .projects {
-    padding: 140px 0;
-    background: var(--bg-secondary);
-    overflow: hidden;
-}
-
-.projects__header {
-    margin-bottom: 60px;
-    text-align: center;
-}
-
-.projects__subtitle {
-    font-size: clamp(1rem, 1.5vw, 1.15rem);
-    color: var(--text-secondary);
-    max-width: 600px;
-    margin: 20px auto 0;
-    line-height: 1.6;
-}
-
-.projects__grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px;
-    max-width: 760px;
-    margin: 0 auto;
-}
-
-.projects__card {
-    background: var(--bg-card);
-    border: 1px solid var(--border-subtle);
-    border-radius: 16px;
-    padding: 36px 28px 28px;
-    transition: background 0.3s var(--ease), border-color 0.3s var(--ease), transform 0.3s var(--ease);
+    --trace-node: 52px;
+    --trace-cycle: 2.2s;               /* one pulse plus a rest */
+    --trace-travel: 1.23s;             /* time the pulse head takes to cross the trace */
     position: relative;
-    display: flex;
-    flex-direction: column;
+    padding: clamp(96px, 4rem + 5vw, 144px) 0;
+    background: var(--bg-secondary);
+    border-top: 1px solid var(--border-subtle);
+    overflow: hidden;
+    overflow: clip;
 }
 
-.projects__card--link:hover,
-.projects__card--link:focus-visible {
-    background: var(--bg-elevated);
-    border-color: var(--border-medium);
-    transform: translateY(-4px);
+.projects__radar {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
 }
 
-.projects__card-number {
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--accent);
-    letter-spacing: 0.05em;
-    margin-bottom: 16px;
+.projects > .container {
+    position: relative;
+    z-index: 1;
 }
 
-.projects__card-title {
+/* Heading: no band of its own; the intro sits on the title's baseline. */
+.projects__head {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 20px 64px;
+    align-items: end;
+    margin-bottom: clamp(56px, 2rem + 4vw, 96px);
+}
+
+.projects__head .label {
+    margin-bottom: 8px;
+}
+
+.projects__intro {
+    max-width: 46ch;
+    font-size: 1.05rem;
+    line-height: 1.55;
+    color: var(--text-secondary);
+}
+
+/* A close white halo so text stays crisp where the sweep passes. */
+.projects__intro,
+.route__copy,
+.trace__name,
+.trace__note {
+    text-shadow: 0 0 6px var(--projects-text-glow), 0 0 14px var(--projects-text-glow);
+}
+
+/* ---- Rows ---- */
+.route {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 40px 72px;
+    align-items: center;
+    padding: clamp(56px, 2.5rem + 3vw, 88px) 0;
+    border-top: 1px solid var(--border-subtle);
+}
+
+.route--flip {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+}
+
+.route--flip .route__copy {
+    order: 2;
+}
+
+/* The homelab leads: full width, copy split over two columns, a larger trace. */
+.route--lead {
+    --trace-node: 64px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 56px;
+    padding-top: 0;
+    border-top: 0;
+}
+
+.route--lead .route__copy {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-areas:
+        "title text"
+        "stack text"
+        ".     link";
+    grid-template-rows: auto 1fr auto;
+    column-gap: 72px;
+}
+
+.route--lead .route__title { grid-area: title; }
+.route--lead .route__stack { grid-area: stack; }
+.route--lead .route__text  { grid-area: text; margin-top: 0; }
+.route--lead .route__link  { grid-area: link; justify-self: start; }
+
+.route.reveal-on-scroll:nth-child(2) { transition-delay: 0.06s; }
+.route.reveal-on-scroll:nth-child(3) { transition-delay: 0.12s; }
+.route.reveal-on-scroll:nth-child(4) { transition-delay: 0.18s; }
+
+.route__title {
     font-family: var(--font-display);
-    font-size: 1.2rem;
+    font-size: clamp(1.5rem, 1rem + 1.4vw, 2.2rem);
     font-weight: 700;
-    letter-spacing: -0.02em;
-    margin-bottom: 12px;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
     color: var(--white);
 }
 
-.projects__card-text {
-    font-size: 0.92rem;
-    color: var(--text-secondary);
-    line-height: 1.6;
-    margin-bottom: 20px;
-}
-
-.projects__card-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-
-/* A lone last card spans both columns instead of leaving a gap */
-.projects__card:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-}
-
-.projects__card-link {
-    display: inline-block;
-    margin-top: auto; /* pin to the card's bottom edge */
-    padding-top: 20px;
+.route__stack {
+    margin-top: 12px;
     font-family: var(--font-mono);
     font-size: 0.75rem;
-    font-weight: 500;
-    letter-spacing: 0.02em;
-    color: var(--accent);
+    line-height: 1.6;
+    letter-spacing: 0.01em;
+    color: var(--text-secondary);
 }
 
-.projects__card-link--muted {
-    color: var(--text-muted);
+.route__text {
+    margin-top: 20px;
+    max-width: 62ch;
+    font-size: 1rem;
+    line-height: 1.65;
+    color: var(--text-secondary);
 }
 
-.projects__card-tags span {
+.route__link,
+.route__private {
+    display: inline-block;
+    margin-top: 22px;
     font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-size: 0.8rem;
     font-weight: 500;
-    padding: 4px 12px;
-    background: var(--accent-dim);
-    color: var(--accent-ink);
-    border-radius: 100px;
     letter-spacing: 0.02em;
+}
+
+.route__link {
+    color: var(--projects-link);
+    text-decoration: underline;
+    text-decoration-color: var(--border-medium);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    transition: color var(--duration-fast) var(--ease),
+                text-decoration-color var(--duration-fast) var(--ease),
+                transform var(--duration-fast) var(--ease-out);
+}
+
+.route__link span {
+    display: inline-block;
+    transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.route__link:hover {
+    color: var(--accent-hover);
+    text-decoration-color: currentColor;
+}
+
+.route__link:hover span,
+.route__link:focus-visible span {
+    transform: translate(2px, -2px);
+}
+
+.route__link:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+    border-radius: 2px;
+    text-decoration-color: currentColor;
+}
+
+.route__link:active {
+    color: var(--accent-hover);
+    transform: translateY(1px);
+}
+
+.route__private {
+    color: var(--text-secondary);
+}
+
+.route__private::before {
+    content: "";
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: 8px;
+    border: 1px solid currentColor;
+    border-radius: 2px;
+    vertical-align: 1px;
+}
+
+/* ---- Trace: hops on a thin dashed path ---- */
+.trace {
+    --edge: calc(50% / var(--hops));   /* first and last node centres */
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--hops), minmax(0, 1fr));
+    text-align: center;
+}
+
+.trace::before,
+.trace::after {
+    content: "";
+    position: absolute;
+    top: calc(var(--trace-node) / 2);
+    left: var(--edge);
+    right: var(--edge);
+    height: 1px;
+    pointer-events: none;
+}
+
+.trace::before {
+    background: repeating-linear-gradient(90deg, var(--text-muted) 0 5px, transparent 5px 9px);
+    opacity: 0.55;
+}
+
+/* The pulse: a short red segment wiped along the path with clip-path. */
+.trace::after {
+    top: calc(var(--trace-node) / 2 - 0.5px);
+    height: 2px;
+    background: var(--accent);
+    clip-path: inset(0 100% 0 0);
+}
+
+.route:hover .trace::after,
+.route:focus-within .trace::after {
+    animation: trace-pulse-x var(--trace-cycle) linear infinite;
+}
+
+@keyframes trace-pulse-x {
+    0%       { clip-path: inset(0 100% 0 0); }
+    8%       { clip-path: inset(0 85% 0 0); }
+    56%      { clip-path: inset(0 0 0 85%); }
+    64%, 100% { clip-path: inset(0 0 0 100%); }
+}
+
+@keyframes trace-pulse-y {
+    0%       { clip-path: inset(0 0 100% 0); }
+    8%       { clip-path: inset(0 0 85% 0); }
+    56%      { clip-path: inset(85% 0 0 0); }
+    64%, 100% { clip-path: inset(100% 0 0 0); }
+}
+
+.trace__hop {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 0 4px;
+}
+
+.trace__hop:nth-child(2) { --i: 1; }
+.trace__hop:nth-child(3) { --i: 2; }
+.trace__hop:nth-child(4) { --i: 3; }
+.trace__hop:nth-child(5) { --i: 4; }
+.trace__hop:nth-child(6) { --i: 5; }
+
+/* Rounded square: a hop, not a skills station. Solid so the path runs behind it. */
+.trace__node {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: var(--trace-node);
+    height: var(--trace-node);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    background: var(--bg-secondary);
+    color: var(--white);
+    transition: border-color var(--duration-fast) var(--ease);
+}
+
+.trace__node--pair {
+    width: calc(var(--trace-node) * 1.6);
+}
+
+.trace__node::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+    border: 1px solid var(--accent);
+    border-radius: 18px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.route:hover .trace__node,
+.route:focus-within .trace__node {
+    border-color: var(--border-medium);
+}
+
+.route:hover .trace__node::after,
+.route:focus-within .trace__node::after {
+    animation: trace-hit var(--trace-cycle) var(--ease-out) infinite;
+    animation-delay: calc(var(--trace-travel) * var(--i, 0) / (var(--hops) - 1));
+}
+
+@keyframes trace-hit {
+    0%        { opacity: 0; transform: scale(0.88); }
+    5%        { opacity: 0.9; }
+    30%, 100% { opacity: 0; transform: scale(1.12); }
+}
+
+.trace__logo {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    fill: currentColor;
+}
+
+.route--lead .trace__logo {
+    width: 26px;
+    height: 26px;
+}
+
+.trace__name {
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+}
+
+.trace__note {
+    margin-top: -6px;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    line-height: 1.35;
+    color: var(--text-secondary);
+}
+
+/* Reduced motion: no pulse; the path simply lights up while hovered. */
+@media (prefers-reduced-motion: reduce) {
+    .route:hover .trace::after,
+    .route:focus-within .trace::after {
+        animation: none;
+        clip-path: none;
+        opacity: 0.7;
+    }
+
+    .route:hover .trace__node::after,
+    .route:focus-within .trace__node::after {
+        animation: none;
+    }
+
+    .route__link:hover span,
+    .route__link:focus-visible span,
+    .route__link:active {
+        transform: none;
+    }
+}
+
+/* Tablet: rows stack, traces stay horizontal under the copy. */
+@media (max-width: 1023px) {
+    .projects__head,
+    .route,
+    .route--flip,
+    .route--lead .route__copy {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .route--flip .route__copy {
+        order: 0;
+    }
+
+    .route {
+        gap: 36px;
+    }
+
+    .route--lead .route__copy {
+        grid-template-areas: "title" "stack" "text" "link";
+        grid-template-rows: none;
+    }
+
+    .route--lead .route__text {
+        margin-top: 20px;
+    }
+}
+
+/* Phones: the trace turns vertical, one hop per row. */
+@media (max-width: 600px) {
+    .projects,
+    .route--lead {
+        --trace-node: 44px;
+    }
+
+    .trace {
+        --col: calc(var(--trace-node) * 1.6);
+        --row: 58px;
+        grid-template-columns: minmax(0, 1fr);
+        text-align: left;
+    }
+
+    .trace::before,
+    .trace::after {
+        top: calc(var(--row) / 2);
+        bottom: calc(var(--row) / 2);
+        left: calc(var(--col) / 2);
+        right: auto;
+        width: 1px;
+        height: auto;
+    }
+
+    .trace::before {
+        background: repeating-linear-gradient(180deg, var(--text-muted) 0 5px, transparent 5px 9px);
+    }
+
+    .trace::after {
+        left: calc(var(--col) / 2 - 0.5px);
+        width: 2px;
+        clip-path: inset(0 0 100% 0);
+    }
+
+    .route:hover .trace::after,
+    .route:focus-within .trace::after {
+        animation-name: trace-pulse-y;
+    }
+
+    .trace__hop {
+        display: grid;
+        grid-template-columns: var(--col) minmax(0, 1fr);
+        grid-template-rows: 1fr 1fr;
+        column-gap: 14px;
+        row-gap: 2px;
+        height: var(--row);
+        padding: 0;
+    }
+
+    .trace__node {
+        grid-row: 1 / -1;
+        justify-self: center;
+        align-self: center;
+    }
+
+    .trace__name {
+        align-self: end;
+    }
+
+    .trace__note {
+        align-self: start;
+        margin-top: 0;
+    }
+
+    .trace__logo,
+    .route--lead .trace__logo {
+        width: 20px;
+        height: 20px;
+    }
 }
 
 
@@ -1795,10 +2142,6 @@ a.stack__chip:active {
         grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
     }
 
-    .projects__grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
     .certifications__grid {
         grid-template-columns: repeat(2, 1fr);
     }
@@ -1964,15 +2307,6 @@ a.stack__chip:active {
     .stack__node {
         width: 54px;
         height: 54px;
-    }
-
-    .projects {
-        padding: 80px 0;
-    }
-
-    .projects__grid {
-        grid-template-columns: 1fr;
-        gap: 16px;
     }
 
     .certifications {

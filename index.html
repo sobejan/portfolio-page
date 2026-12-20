@@ -251,78 +251,75 @@
     </section>
 
     <!-- ========== PROJECTS SECTION ========== -->
-    <section class="projects" id="projects">
+    <section class="projects" id="projects" aria-labelledby="projects-title">
+        <canvas class="projects__radar" aria-hidden="true"></canvas>
         <div class="container">
-            <div class="projects__header">
-                <span class="label">Portfolio</span>
-                <h2 class="section-title">Featured Projects</h2>
-                <p class="projects__subtitle">Real projects and lab work built to develop hands-on skills in infrastructure, security, automation, and web development.</p>
-            </div>
-            <div class="projects__grid">
-                <a href="https://github.com/sobejan/homelab" target="_blank" rel="noopener noreferrer" class="projects__card projects__card--link">
-                    <div class="projects__card-number">01</div>
-                    <h3 class="projects__card-title">Self-Hosted Security Homelab</h3>
-                    <p class="projects__card-text">An Ubuntu server running self-hosted services in Docker with no ports open on the router. Everything is reached over Tailscale or the home LAN through a Caddy reverse proxy with a wildcard TLS certificate. Suricata and CrowdSec watch for intrusions and abuse, Prometheus, Loki and Grafana collect metrics and logs, and Uptime Kuma sends alerts through ntfy. Backups run nightly.</p>
-                    <div class="projects__card-tags">
-                        <span>Docker</span>
-                        <span>Linux</span>
-                        <span>Tailscale</span>
-                        <span>Suricata</span>
-                        <span>Grafana</span>
+            <header class="projects__head">
+                <div>
+                    <span class="label">Portfolio</span>
+                    <h2 class="section-title" id="projects-title">Featured Projects</h2>
+                </div>
+                <p class="projects__intro">Real projects and lab work built to develop hands-on skills in infrastructure, security, automation, and web development. Each one shows the path its data takes.</p>
+            </header>
+            <ol class="routes">
+                <li class="route route--lead">
+                    <div class="route__copy">
+                        <h3 class="route__title">Self-Hosted Security Homelab</h3>
+                        <p class="route__stack">Home server / Linux · Docker · Tailscale · Suricata · Grafana</p>
+                        <p class="route__text">An Ubuntu server running self-hosted services in Docker with no ports open on the router. Everything is reached over Tailscale or the home LAN through a Caddy reverse proxy with a wildcard TLS certificate. Suricata and CrowdSec watch for intrusions and abuse, Prometheus, Loki and Grafana collect metrics and logs, and Uptime Kuma sends alerts through ntfy. Backups run nightly.</p>
+                        <a class="route__link" href="https://github.com/sobejan/homelab" target="_blank" rel="noopener noreferrer">View on GitHub&nbsp;<span aria-hidden="true">&#8599;</span></a>
                     </div>
-                    <span class="projects__card-link">View on GitHub &#8599;</span>
-                </a>
-                <a href="https://github.com/sobejan/otp-unbundle" target="_blank" rel="noopener noreferrer" class="projects__card projects__card--link">
-                    <div class="projects__card-number">02</div>
-                    <h3 class="projects__card-title">otp-unbundle: 2FA Export Decoder</h3>
-                    <p class="projects__card-text">Decodes Google Authenticator's export QR codes, which only Google's own app can read, into a setup key, standard otpauth URI and individual QR code for every account. Ships as a Python CLI and a React web app that runs fully offline, with a strict Content Security Policy that stops the page from making any network request.</p>
-                    <div class="projects__card-tags">
-                        <span>Python</span>
-                        <span>React</span>
-                        <span>TOTP / 2FA</span>
-                        <span>CSP</span>
-                        <span>Security</span>
+                    <ol class="trace" style="--hops: 5" aria-label="How a request moves through the homelab">
+                        <li class="trace__hop"><span class="trace__node"><svg class="trace__logo" width="24" height="24" aria-hidden="true"><use href="assets/icons/skills.svg#tailscale"/></svg></span><span class="trace__name">Tailscale</span><span class="trace__note">private access</span></li>
+                        <li class="trace__hop"><span class="trace__node"><svg class="trace__logo" width="24" height="24" aria-hidden="true"><use href="assets/icons/skills.svg#caddy"/></svg></span><span class="trace__name">Caddy</span><span class="trace__note">TLS proxy</span></li>
+                        <li class="trace__hop"><span class="trace__node"><svg class="trace__logo" width="24" height="24" aria-hidden="true"><use href="assets/icons/skills.svg#docker"/></svg></span><span class="trace__name">Docker</span><span class="trace__note">services</span></li>
+                        <li class="trace__hop"><span class="trace__node trace__node--pair"><svg class="trace__logo" width="24" height="24" aria-hidden="true"><use href="assets/icons/skills.svg#prometheus"/></svg><svg class="trace__logo" width="24" height="24" aria-hidden="true"><use href="assets/icons/skills.svg#grafana"/></svg></span><span class="trace__name">Prometheus + Grafana</span><span class="trace__note">metrics, logs</span></li>
+                        <li class="trace__hop"><span class="trace__node"><svg class="trace__logo" width="24" height="24" aria-hidden="true"><use href="assets/icons/skills.svg#ntfy"/></svg></span><span class="trace__name">ntfy</span><span class="trace__note">alerts</span></li>
+                    </ol>
+                </li>
+                <li class="route">
+                    <div class="route__copy">
+                        <h3 class="route__title">otp-unbundle: 2FA Export Decoder</h3>
+                        <p class="route__stack">Security tool / Python · React · TOTP/2FA · CSP</p>
+                        <p class="route__text">Decodes Google Authenticator's export QR codes, which only Google's own app can read, into a setup key, standard otpauth URI and individual QR code for every account. Ships as a Python CLI and a React web app that runs fully offline, with a strict Content Security Policy that stops the page from making any network request.</p>
+                        <a class="route__link" href="https://github.com/sobejan/otp-unbundle" target="_blank" rel="noopener noreferrer">View on GitHub&nbsp;<span aria-hidden="true">&#8599;</span></a>
                     </div>
-                    <span class="projects__card-link">View on GitHub &#8599;</span>
-                </a>
-                <article class="projects__card">
-                    <div class="projects__card-number">03</div>
-                    <h3 class="projects__card-title">LeVault Records CRM</h3>
-                    <p class="projects__card-text">Private portal for a record label, with separate admin and artist views. Tracks every song from idea to release, plus calendars, streaming and social stats, split sheets and contracts. Runs on Cloudflare Workers with a D1 database and R2 file storage, enforces access rules in server code, and exposes a read-only REST API with personal API keys.</p>
-                    <div class="projects__card-tags">
-                        <span>TypeScript</span>
-                        <span>React</span>
-                        <span>Cloudflare Workers</span>
-                        <span>SQL</span>
-                        <span>Access Control</span>
+                    <ol class="trace" style="--hops: 4" aria-label="How an export is decoded">
+                        <li class="trace__hop"><span class="trace__node"><svg class="trace__logo" width="24" height="24" aria-hidden="true"><use href="assets/icons/skills.svg#qr-code"/></svg></span><span class="trace__name">Export QR</span><span class="trace__note">Authenticator</span></li>
+                        <li class="trace__hop"><span class="trace__node trace__node--pair"><svg class="trace__logo" width="24" height="24" aria-hidden="true"><use href="assets/icons/skills.svg#python"/></svg><svg class="trace__logo" width="24" height="24" aria-hidden="true"><use href="assets/icons/skills.svg#react"/></svg></span><span class="trace__name">CLI or web app</span><span class="trace__note">offline</span></li>
+                        <li class="trace__hop"><span class="trace__node"><svg class="trace__logo" width="24" height="24" aria-hidden="true"><use href="assets/icons/skills.svg#key-round"/></svg></span><span class="trace__name">Setup key</span><span class="trace__note">otpauth URI</span></li>
+                        <li class="trace__hop"><span class="trace__node"><svg class="trace__logo" width="24" height="24" aria-hidden="true"><use href="assets/icons/skills.svg#qr-code"/></svg></span><span class="trace__name">QR code</span><span class="trace__note">per account</span></li>
+                    </ol>
+                </li>
+                <li class="route route--flip">
+                    <div class="route__copy">
+                        <h3 class="route__title">LeVault Records CRM</h3>
+                        <p class="route__stack">Label portal / TypeScript · React · Cloudflare Workers · SQL</p>
+                        <p class="route__text">Private portal for a record label, with separate admin and artist views. Tracks every song from idea to release, plus calendars, streaming and social stats, split sheets and contracts. Runs on Cloudflare Workers with a D1 database and R2 file storage, enforces access rules in server code, and exposes a read-only REST API with personal API keys.</p>
+                        <p class="route__private">Private codebase</p>
                     </div>
-                    <span class="projects__card-link projects__card-link--muted">Private codebase</span>
-                </article>
-                <a href="https://levault.link" target="_blank" rel="noopener noreferrer" class="projects__card projects__card--link">
-                    <div class="projects__card-number">04</div>
-                    <h3 class="projects__card-title">LeVault Smart Links</h3>
-                    <p class="projects__card-text">A landing page for each release at levault.link, with cover art and a button for every streaming service. From a single Spotify or Apple Music link, a Node build script finds the track on the other services and generates a fast static page, served from Cloudflare with security and caching headers.</p>
-                    <div class="projects__card-tags">
-                        <span>JavaScript</span>
-                        <span>Node.js</span>
-                        <span>Cloudflare</span>
-                        <span>Automation</span>
+                    <ol class="trace" style="--hops: 4" aria-label="How a request moves through the CRM">
+                        <li class="trace__hop"><span class="trace__node"><svg class="trace__logo" width="24" height="24" aria-hidden="true"><use href="assets/icons/skills.svg#react"/></svg></span><span class="trace__name">React</span><span class="trace__note">admin, artist</span></li>
+                        <li class="trace__hop"><span class="trace__node"><svg class="trace__logo" width="24" height="24" aria-hidden="true"><use href="assets/icons/skills.svg#cloudflareworkers"/></svg></span><span class="trace__name">Workers</span><span class="trace__note">access rules</span></li>
+                        <li class="trace__hop"><span class="trace__node trace__node--pair"><svg class="trace__logo" width="24" height="24" aria-hidden="true"><use href="assets/icons/skills.svg#database"/></svg><svg class="trace__logo" width="24" height="24" aria-hidden="true"><use href="assets/icons/skills.svg#hard-drive"/></svg></span><span class="trace__name">D1 + R2</span><span class="trace__note">data, files</span></li>
+                        <li class="trace__hop"><span class="trace__node"><svg class="trace__logo" width="24" height="24" aria-hidden="true"><use href="assets/icons/skills.svg#key-round"/></svg></span><span class="trace__name">REST API</span><span class="trace__note">personal keys</span></li>
+                    </ol>
+                </li>
+                <li class="route">
+                    <div class="route__copy">
+                        <h3 class="route__title">LeVault Smart Links</h3>
+                        <p class="route__stack">Live site / JavaScript · Node.js · Cloudflare</p>
+                        <p class="route__text">A landing page for each release at levault.link, with cover art and a button for every streaming service. From a single Spotify or Apple Music link, a Node build script finds the track on the other services and generates a fast static page, served from Cloudflare with security and caching headers.</p>
+                        <a class="route__link" href="https://levault.link" target="_blank" rel="noopener noreferrer">Visit levault.link&nbsp;<span aria-hidden="true">&#8599;</span></a>
                     </div>
-                    <span class="projects__card-link">Visit levault.link &#8599;</span>
-                </a>
-                <article class="projects__card">
-                    <div class="projects__card-number">05</div>
-                    <h3 class="projects__card-title">Python Beat Grid Auditing CLI</h3>
-                    <p class="projects__card-text">Built a Python command-line tool that scans a Serato DJ library, reads track metadata, and flags files with missing beat grids. Designed around a keyword tagging system using Serato's comment field and smart crates for automated library organization.</p>
-                    <div class="projects__card-tags">
-                        <span>Python</span>
-                        <span>CLI</span>
-                        <span>Metadata Parsing</span>
-                        <span>Automation</span>
-                        <span>File Systems</span>
-                    </div>
-                </article>
-            </div>
+                    <ol class="trace" style="--hops: 4" aria-label="How a release page is built">
+                        <li class="trace__hop"><span class="trace__node trace__node--pair"><svg class="trace__logo" width="24" height="24" aria-hidden="true"><use href="assets/icons/skills.svg#spotify"/></svg><svg class="trace__logo" width="24" height="24" aria-hidden="true"><use href="assets/icons/skills.svg#applemusic"/></svg></span><span class="trace__name">One link</span><span class="trace__note">Spotify, Apple</span></li>
+                        <li class="trace__hop"><span class="trace__node"><svg class="trace__logo" width="24" height="24" aria-hidden="true"><use href="assets/icons/skills.svg#nodedotjs"/></svg></span><span class="trace__name">Node build</span><span class="trace__note">finds the track</span></li>
+                        <li class="trace__hop"><span class="trace__node"><svg class="trace__logo" width="24" height="24" aria-hidden="true"><use href="assets/icons/skills.svg#html5"/></svg></span><span class="trace__name">Static page</span><span class="trace__note">every service</span></li>
+                        <li class="trace__hop"><span class="trace__node"><svg class="trace__logo" width="24" height="24" aria-hidden="true"><use href="assets/icons/skills.svg#cloudflare"/></svg></span><span class="trace__name">Cloudflare</span><span class="trace__note">headers, cache</span></li>
+                    </ol>
+                </li>
+            </ol>
         </div>
     </section>
 
@@ -458,5 +455,6 @@
     <script src="js/main.js" defer></script>
     <script src="js/about-network.js" defer></script>
     <script src="js/skills-flow.js" defer></script>
+    <script src="js/projects-radar.js" defer></script>
 </body>
 </html>

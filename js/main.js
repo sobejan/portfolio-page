@@ -75,7 +75,7 @@ document.addEventListener('DOMContentLoaded', () => {
        SCROLL REVEAL ANIMATION
        -------------------------------------------------- */
     const revealElements = document.querySelectorAll(
-        '.about__story, .about__next, .about__lab, .skills__category, .projects__card, .certifications__card, .contact__content'
+        '.about__story, .about__next, .about__lab, .skills__category, .route, .certifications__card, .contact__content'
     );
     const lineRevealElements = [...document.querySelectorAll('[data-reveal-lines]')];
 
