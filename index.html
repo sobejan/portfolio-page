@@ -38,13 +38,12 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
     <!-- Hero image is a CSS background, so preload it to start the download early -->
-    <link rel="preload" as="image" href="assets/images/hero-desktop.webp" type="image/webp" media="(min-width: 769px)" fetchpriority="high">
-    <link rel="preload" as="image" href="assets/images/hero-mobile.webp" type="image/webp" media="(max-width: 768px)" fetchpriority="high">
+    <link rel="preload" as="image" href="assets/images/hero-desktop.webp" type="image/webp" media="(min-width: 768px)" fetchpriority="high">
+    <link rel="preload" as="image" href="assets/images/hero-mobile.webp" type="image/webp" media="(max-width: 767.98px)" fetchpriority="high">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/styles.css">
+    <!-- Fonts are self-hosted (see @font-face in css/styles.css); only the headline face is preloaded -->
+    <link rel="preload" as="font" type="font/woff2" href="assets/fonts/plus-jakarta-sans-v12-latin.woff2" crossorigin>
+    <link rel="stylesheet" href="css/styles.css?v=20261220">
 </head>
 <body>
 
@@ -282,7 +281,7 @@
                         <p class="route__text">An Ubuntu server running self-hosted services in Docker with no ports open on the router. Everything is reached over Tailscale or the home LAN through a Caddy reverse proxy with a wildcard TLS certificate. Suricata and CrowdSec watch for intrusions and abuse, Prometheus, Loki and Grafana collect metrics and logs, and Uptime Kuma sends alerts through ntfy. Backups run nightly.</p>
                         <a class="route__link" href="https://github.com/sobejan/homelab" target="_blank" rel="noopener noreferrer">View on GitHub&nbsp;<span aria-hidden="true">&#8599;</span></a>
                     </div>
-                    <ol class="trace" style="--hops: 5" aria-label="How a request moves through the homelab">
+                    <ol class="trace trace--hops-5" aria-label="How a request moves through the homelab">
                         <li class="trace__hop"><span class="trace__node"><svg class="trace__logo" width="24" height="24" aria-hidden="true"><use href="assets/icons/skills.svg#tailscale"/></svg></span><span class="trace__name">Tailscale</span><span class="trace__note">private access</span></li>
                         <li class="trace__hop"><span class="trace__node"><svg class="trace__logo" width="24" height="24" aria-hidden="true"><use href="assets/icons/skills.svg#caddy"/></svg></span><span class="trace__name">Caddy</span><span class="trace__note">TLS proxy</span></li>
                         <li class="trace__hop"><span class="trace__node"><svg class="trace__logo" width="24" height="24" aria-hidden="true"><use href="assets/icons/skills.svg#docker"/></svg></span><span class="trace__name">Docker</span><span class="trace__note">services</span></li>
@@ -297,7 +296,7 @@
                         <p class="route__text">Decodes Google Authenticator's export QR codes, which only Google's own app can read, into a setup key, standard otpauth URI and individual QR code for every account. Ships as a Python CLI and a React web app that runs fully offline, with a strict Content Security Policy that stops the page from making any network request.</p>
                         <a class="route__link" href="https://github.com/sobejan/otp-unbundle" target="_blank" rel="noopener noreferrer">View on GitHub&nbsp;<span aria-hidden="true">&#8599;</span></a>
                     </div>
-                    <ol class="trace" style="--hops: 4" aria-label="How an export is decoded">
+                    <ol class="trace" aria-label="How an export is decoded">
                         <li class="trace__hop"><span class="trace__node"><svg class="trace__logo" width="24" height="24" aria-hidden="true"><use href="assets/icons/skills.svg#qr-code"/></svg></span><span class="trace__name">Export QR</span><span class="trace__note">Authenticator</span></li>
                         <li class="trace__hop"><span class="trace__node trace__node--pair"><svg class="trace__logo" width="24" height="24" aria-hidden="true"><use href="assets/icons/skills.svg#python"/></svg><svg class="trace__logo" width="24" height="24" aria-hidden="true"><use href="assets/icons/skills.svg#react"/></svg></span><span class="trace__name">CLI or web app</span><span class="trace__note">offline</span></li>
                         <li class="trace__hop"><span class="trace__node"><svg class="trace__logo" width="24" height="24" aria-hidden="true"><use href="assets/icons/skills.svg#key-round"/></svg></span><span class="trace__name">Setup key</span><span class="trace__note">otpauth URI</span></li>
@@ -311,7 +310,7 @@
                         <p class="route__text">Private portal for a record label, with separate admin and artist views. Tracks every song from idea to release, plus calendars, streaming and social stats, split sheets and contracts. Runs on Cloudflare Workers with a D1 database and R2 file storage, enforces access rules in server code, and exposes a read-only REST API with personal API keys.</p>
                         <p class="route__private">Private codebase</p>
                     </div>
-                    <ol class="trace" style="--hops: 4" aria-label="How a request moves through the CRM">
+                    <ol class="trace" aria-label="How a request moves through the CRM">
                         <li class="trace__hop"><span class="trace__node"><svg class="trace__logo" width="24" height="24" aria-hidden="true"><use href="assets/icons/skills.svg#react"/></svg></span><span class="trace__name">React</span><span class="trace__note">admin, artist</span></li>
                         <li class="trace__hop"><span class="trace__node"><svg class="trace__logo" width="24" height="24" aria-hidden="true"><use href="assets/icons/skills.svg#cloudflareworkers"/></svg></span><span class="trace__name">Workers</span><span class="trace__note">access rules</span></li>
                         <li class="trace__hop"><span class="trace__node trace__node--pair"><svg class="trace__logo" width="24" height="24" aria-hidden="true"><use href="assets/icons/skills.svg#database"/></svg><svg class="trace__logo" width="24" height="24" aria-hidden="true"><use href="assets/icons/skills.svg#hard-drive"/></svg></span><span class="trace__name">D1 + R2</span><span class="trace__note">data, files</span></li>
@@ -325,7 +324,7 @@
                         <p class="route__text">A landing page for each release at levault.link, with cover art and a button for every streaming service. From a single Spotify or Apple Music link, a Node build script finds the track on the other services and generates a fast static page, served from Cloudflare with security and caching headers.</p>
                         <a class="route__link" href="https://levault.link" target="_blank" rel="noopener noreferrer">Visit levault.link&nbsp;<span aria-hidden="true">&#8599;</span></a>
                     </div>
-                    <ol class="trace" style="--hops: 4" aria-label="How a release page is built">
+                    <ol class="trace" aria-label="How a release page is built">
                         <li class="trace__hop"><span class="trace__node trace__node--pair"><svg class="trace__logo" width="24" height="24" aria-hidden="true"><use href="assets/icons/skills.svg#spotify"/></svg><svg class="trace__logo" width="24" height="24" aria-hidden="true"><use href="assets/icons/skills.svg#applemusic"/></svg></span><span class="trace__name">One link</span><span class="trace__note">Spotify, Apple</span></li>
                         <li class="trace__hop"><span class="trace__node"><svg class="trace__logo" width="24" height="24" aria-hidden="true"><use href="assets/icons/skills.svg#nodedotjs"/></svg></span><span class="trace__name">Node build</span><span class="trace__note">finds the track</span></li>
                         <li class="trace__hop"><span class="trace__node"><svg class="trace__logo" width="24" height="24" aria-hidden="true"><use href="assets/icons/skills.svg#html5"/></svg></span><span class="trace__name">Static page</span><span class="trace__note">every service</span></li>
@@ -498,13 +497,13 @@
         </div>
     </footer>
 
-    <script src="js/theme.js" defer></script>
-    <script src="js/motion.js" defer></script>
-    <script src="js/main.js" defer></script>
-    <script src="js/about-network.js" defer></script>
-    <script src="js/skills-flow.js" defer></script>
-    <script src="js/projects-radar.js" defer></script>
-    <script src="js/certifications-subnets.js" defer></script>
-    <script src="js/contact-field.js" defer></script>
+    <script src="js/theme.js?v=20261220" defer></script>
+    <script src="js/motion.js?v=20261220" defer></script>
+    <script src="js/main.js?v=20261220" defer></script>
+    <script src="js/about-network.js?v=20261220" defer></script>
+    <script src="js/skills-flow.js?v=20261220" defer></script>
+    <script src="js/projects-radar.js?v=20261220" defer></script>
+    <script src="js/certifications-subnets.js?v=20261220" defer></script>
+    <script src="js/contact-field.js?v=20261220" defer></script>
 </body>
 </html>

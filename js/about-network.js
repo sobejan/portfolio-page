@@ -320,6 +320,7 @@
     } else {
         window.addEventListener('resize', scheduleResize, { passive: true });
     }
+    Motion.onDprChange(scheduleResize);
 
     loop = Motion.register(section, { frame });
 

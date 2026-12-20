@@ -198,6 +198,7 @@
     resize();
 
     new ResizeObserver(scheduleResize).observe(section);
+    Motion.onDprChange(scheduleResize);
 
     loop = Motion.register(section, { frame });
 

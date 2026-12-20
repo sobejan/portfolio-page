@@ -7,7 +7,7 @@
     if (!ctx || !window.Motion) return;
 
     const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
-    const mobileQuery = matchMedia('(max-width: 768px)');
+    const mobileQuery = matchMedia('(max-width: 767.98px)');
 
     const GAP = 22;
     const DOT = 1.6;
@@ -24,6 +24,7 @@
     const MAX_RINGS = 8;
     const TEXT = '.contact__content .label, .contact__title, .contact__desc, .contact__term-row';
     const MASK_PAD = 8;
+    const RESIZE_DEBOUNCE_MS = 150;
 
     const title = section.querySelector('.contact__title');
     const caret = title.querySelector('.hero__cursor');
@@ -265,7 +266,7 @@
     let resizeTimer;
     const scheduleResize = () => {
         clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(resize, 150);
+        resizeTimer = setTimeout(resize, RESIZE_DEBOUNCE_MS);
     };
 
     // ---- Visitor input: hover or focus runs the handshake; touch taps stand in for hover ----
@@ -320,6 +321,7 @@
     resize();
 
     new ResizeObserver(scheduleResize).observe(section);
+    Motion.onDprChange(scheduleResize);
     mobileQuery.addEventListener('change', scheduleResize);
     if (document.fonts) document.fonts.ready.then(scheduleResize);
 

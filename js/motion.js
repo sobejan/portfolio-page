@@ -12,7 +12,7 @@
 
 window.Motion = (() => {
     const reducedQuery = matchMedia('(prefers-reduced-motion: reduce)');
-    const liteQuery = matchMedia('(max-width: 768px), (pointer: coarse)');
+    const liteQuery = matchMedia('(max-width: 767.98px), (pointer: coarse)');
 
     const MAX_FRAME_MS = 50;
     const LITE_FRAME_MS = 32;          // phones and tablets draw canvases at ~30 fps
@@ -226,5 +226,27 @@ window.Motion = (() => {
 
     const dpr = () => Math.min(devicePixelRatio || 1, isLite() ? DPR_LITE : DPR_FULL);
 
-    return { register, onScroll, invalidate: markScrolled, publish, buildIn, entry, dpr, isReduced, isLite };
+    /* ---- Pixel ratio: a window dragged to another screen keeps its size, so no
+       resize fires; canvases re-measure here instead of staying blurry. ---- */
+    const dprSubscribers = [];
+    const watchDpr = () => {
+        matchMedia(`(resolution: ${devicePixelRatio || 1}dppx)`).addEventListener('change', () => {
+            dprSubscribers.forEach((fn) => {
+                try {
+                    fn();
+                } catch (err) {
+                    console.error('Motion: a pixel-ratio subscriber failed.', err);
+                }
+            });
+            watchDpr();
+        }, { once: true });
+    };
+    watchDpr();
+
+    /** Run `fn()` whenever the device pixel ratio changes. */
+    const onDprChange = (fn) => {
+        dprSubscribers.push(fn);
+    };
+
+    return { register, onScroll, invalidate: markScrolled, publish, buildIn, entry, dpr, onDprChange, isReduced, isLite };
 })();

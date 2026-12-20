@@ -1,0 +1,51 @@
+# Cloudflare static-asset headers for sobejan.com.
+#
+# Caching: there is no build step, so nothing is content-hashed. CSS and JS are
+# referenced with a ?v=YYYYMMDD query in the HTML and cached for a year; BUMP
+# THAT QUERY in index.html and gallery-contact.html whenever a file in css/ or
+# js/ changes, or returning visitors keep the old copy. Fonts carry their
+# version in the file name. HTML keeps Cloudflare's default (always revalidated).
+#
+# CSP: everything is same-origin. The only inline script is the theme
+# no-flash snippet in each page's <head>; its hash is listed below. If that
+# snippet changes by even one character, recompute the hash:
+#   python3 -c "import re,hashlib,base64;s=re.search(r'<script>(.*?)</script>',open('index.html').read(),re.S).group(1);print('sha256-'+base64.b64encode(hashlib.sha256(s.encode()).digest()).decode())"
+# Inline style attributes and <style> blocks are not allowed: use a class.
+
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'sha256-jU5MmnVov9xEwHo83I2BDzsDhWRgxAAii0gavYOu1lo='; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; object-src 'none'
+  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Cross-Origin-Opener-Policy: same-origin
+
+# Files, not documents: no page policy needed (and the PDF viewer stays unrestricted).
+/assets/*
+  ! Content-Security-Policy
+
+/css/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Not versioned: rename an image when replacing it.
+/assets/images/*
+  Cache-Control: public, max-age=2592000
+
+/assets/icons/*
+  Cache-Control: public, max-age=86400
+
+/assets/*.pdf
+  Cache-Control: public, max-age=3600
+
+/favicon.ico
+  Cache-Control: public, max-age=604800
+
+/*.png
+  Cache-Control: public, max-age=604800

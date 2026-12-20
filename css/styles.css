@@ -3,6 +3,34 @@
    Light, editorial red & white design
    ========================================================== */
 
+/* ---- Breakpoints ----
+   One scale, used by every media query here, by the preload media in the
+   HTML and by matchMedia in js/ (custom properties can't be read by @media):
+     380px   tiny phones end       (max-width: 379.98px)
+     480px   small phones end      (max-width: 479.98px)
+     768px   tablets begin         (max-width: 767.98px / min-width: 768px)
+     1024px  small desktops begin  (max-width: 1023.98px / min-width: 1024px)
+     1240px  the wide layout begins (max-width: 1239.98px) */
+
+/* ---- Fonts: self-hosted variable files, latin subset ---- */
+@font-face {
+    font-family: 'Plus Jakarta Sans';
+    font-style: normal;
+    font-weight: 200 800;
+    font-display: swap;
+    src: url('../assets/fonts/plus-jakarta-sans-v12-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: 'JetBrains Mono';
+    font-style: normal;
+    font-weight: 400 500;
+    font-display: swap;
+    src: url('../assets/fonts/jetbrains-mono-v24-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 /* ---- Custom Properties ---- */
 /* Theme tokens. Note: --white / --off-white are the heading/ink colours
    (near-black in light, near-white in dark), not literal white. */
@@ -20,8 +48,10 @@
     --accent-fill: #dc2626;          /* solid button fill */
     --accent-fill-hover: #b91c1c;
     --on-accent: #ffffff;            /* text on --accent-fill */
+    --on-accent-rule: rgba(255, 255, 255, 0.28);  /* divider on --accent-fill */
+    --contact-glow: rgba(220, 38, 38, 0.06);      /* soft wash behind the contact block */
+    --shadow-layer: rgba(0, 0, 0, 0.45);          /* drop shadow under the homelab layers */
     --accent-dim: rgba(220, 38, 38, 0.12);
-    --accent-dim-hover: rgba(220, 38, 38, 0.18);
     --accent-line: rgba(220, 38, 38, 0.22);
     --accent-glow: rgba(220, 38, 38, 0.28);
     --accent-glow-strong: rgba(220, 38, 38, 0.35);
@@ -31,8 +61,6 @@
     --text-story: rgba(26, 26, 26, 0.78);
     --text-secondary: rgba(26, 26, 26, 0.66);
     --text-muted: rgba(26, 26, 26, 0.62);
-    --status-progress: #b45309;
-    --status-progress-bg: rgba(245, 158, 11, 0.14);
     --nav-scrolled-bg: rgba(255, 255, 255, 0.92);
     --nav-scrim: rgba(255, 255, 255, 0.82);     /* top fade behind the bar over the hero */
     --nav-scrolled-border: rgba(15, 15, 15, 0.06);
@@ -92,7 +120,6 @@
     --accent-fill-hover: #b91c1c;
     --on-accent: #ffffff;
     --accent-dim: rgba(244, 106, 106, 0.12);
-    --accent-dim-hover: rgba(244, 106, 106, 0.2);
     --accent-line: rgba(244, 106, 106, 0.28);
     --accent-glow: rgba(220, 38, 38, 0.32);
     --accent-glow-strong: rgba(220, 38, 38, 0.45);
@@ -102,8 +129,6 @@
     --text-story: rgba(232, 232, 234, 0.92);
     --text-secondary: rgba(232, 232, 234, 0.86);
     --text-muted: rgba(232, 232, 234, 0.7);
-    --status-progress: #fbbf24;
-    --status-progress-bg: rgba(245, 158, 11, 0.16);
     --nav-scrolled-bg: rgba(18, 18, 20, 0.86);
     --nav-scrim: rgba(18, 18, 20, 0.6);
     --nav-scrolled-border: rgba(255, 255, 255, 0.07);
@@ -139,7 +164,7 @@
 }
 
 html {
-    font-size: 16px;
+    font-size: 100%;
     -webkit-text-size-adjust: 100%;
     height: 100%;
     overflow-x: hidden;
@@ -159,7 +184,6 @@ body {
     flex-direction: column;
     overflow-x: hidden;
     overflow-x: clip; /* clip doesn't make body a scroll container, so position: sticky works */
-    scroll-behavior: smooth;
 }
 
 a {
@@ -243,10 +267,6 @@ ul, ol { list-style: none; }
     margin-top: 16px;
 }
 
-.terminal-text {
-    font-family: var(--font-mono);
-}
-
 /* ---- Buttons ---- */
 .btn {
     display: inline-flex;
@@ -260,22 +280,6 @@ ul, ol { list-style: none; }
     letter-spacing: 0.02em;
     border-radius: 0;
     transition: background-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease), border-color var(--duration-fast) var(--ease), box-shadow var(--duration-fast) var(--ease);
-}
-
-.btn--primary {
-    background: var(--accent-fill);
-    color: var(--on-accent);
-    font-size: 0.9rem;
-    font-weight: 700;
-    padding: 18px 44px;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    box-shadow: 0 4px 24px var(--accent-glow);
-}
-
-.btn--primary:hover {
-    background: var(--accent-fill-hover);
-    box-shadow: 0 8px 32px var(--accent-glow-strong);
 }
 
 .btn--outline {
@@ -537,7 +541,7 @@ ul, ol { list-style: none; }
 }
 
 /* Desktop + tablet: links sit in the bar, the menu button goes away */
-@media (min-width: 700px) {
+@media (min-width: 768px) {
     .nav__links {
         display: flex;
     }
@@ -897,17 +901,18 @@ ul, ol { list-style: none; }
     --reveal-delay: calc(var(--reveal-i, 0) * var(--stagger-step));
 }
 
-/* rise: body copy and cards */
+/* rise: body copy and cards. Only the reveal is animated: hiding on load
+   is instant, so nothing fades out before it fades in. */
 .reveal-on-scroll[data-reveal="rise"] {
     opacity: 0;
     transform: translateY(var(--rise));
-    transition: opacity var(--duration-reveal) var(--ease-out) var(--reveal-delay),
-                transform var(--duration-reveal) var(--ease-out) var(--reveal-delay);
 }
 
 .reveal-on-scroll[data-reveal="rise"].revealed {
     opacity: 1;
     transform: none;
+    transition: opacity var(--duration-reveal) var(--ease-out) var(--reveal-delay),
+                transform var(--duration-reveal) var(--ease-out) var(--reveal-delay);
 }
 
 /* trace: wipes in along the route without moving (the canvases draw at
@@ -934,11 +939,11 @@ ul, ol { list-style: none; }
 .reveal-on-scroll[data-reveal="rule"]::before {
     transform: scaleX(0);
     transform-origin: left;
-    transition: transform var(--duration-reveal) var(--ease-out) var(--reveal-delay);
 }
 
 .reveal-on-scroll[data-reveal="rule"].revealed::before {
     transform: none;
+    transition: transform var(--duration-reveal) var(--ease-out) var(--reveal-delay);
 }
 
 /* Focus never lands on something still hidden or mid-reveal: it snaps in. */
@@ -1058,7 +1063,7 @@ ul, ol { list-style: none; }
 
 /* When the pair stacks, a column keeps the box (and the glow) as wide as
    the widest button instead of the full row */
-@media (max-width: 420px) {
+@media (max-width: 479.98px) {
     .about__actions {
         flex-direction: column;
         align-items: flex-start;
@@ -1245,7 +1250,7 @@ ul, ol { list-style: none; }
     background: var(--bg-card);
     border: 1px solid var(--border-subtle);
     border-radius: 6px;
-    box-shadow: 0 10px 24px -18px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 10px 24px -18px var(--shadow-layer);
 }
 
 .about__layer + .about__layer {
@@ -1335,13 +1340,13 @@ ul, ol { list-style: none; }
 }
 
 /* ---- Small desktop: give the copy one more column ---- */
-@media (min-width: 1024px) and (max-width: 1199px) {
+@media (min-width: 1024px) and (max-width: 1239.98px) {
     .about__body { grid-column: 1 / span 7; }
     .about__lab  { grid-column: 8 / -1; padding-left: var(--gutter); }
 }
 
 /* ---- Tablet and phone: one column, stack after the copy ---- */
-@media (max-width: 1023px) {
+@media (max-width: 1023.98px) {
     .about__grid {
         grid-template-columns: minmax(0, 1fr);
         row-gap: 56px;
@@ -1785,11 +1790,16 @@ a.stack__chip:active {
 
 /* ---- Trace: hops on a thin dashed path ---- */
 .trace {
+    --hops: 4;
     --edge: calc(50% / var(--hops));   /* first and last node centres */
     position: relative;
     display: grid;
     grid-template-columns: repeat(var(--hops), minmax(0, 1fr));
     text-align: center;
+}
+
+.trace--hops-5 {
+    --hops: 5;
 }
 
 .trace::before,
@@ -1949,7 +1959,7 @@ a.stack__chip:active {
 }
 
 /* Tablet: rows stack, traces stay horizontal under the copy. */
-@media (max-width: 1023px) {
+@media (max-width: 1023.98px) {
     .projects__head,
     .route,
     .route--flip,
@@ -1976,7 +1986,7 @@ a.stack__chip:active {
 }
 
 /* Phones: the trace turns vertical, one hop per row. */
-@media (max-width: 600px) {
+@media (max-width: 767.98px) {
     .projects,
     .route--lead {
         --trace-node: 44px;
@@ -2430,8 +2440,8 @@ a.stack__chip:active {
     70%, 100% { transform: scale(1.6); opacity: 0; }
 }
 
-/* ---- Below 1140px the route turns vertical ---- */
-@media (max-width: 1139px) {
+/* ---- Below 1240px the route turns vertical ---- */
+@media (max-width: 1239.98px) {
     /* The route runs down the page here: trace it in from the top. */
     .track.reveal-on-scroll {
         --trace-from: inset(-48px -48px 100% -48px);
@@ -2590,6 +2600,11 @@ a.stack__chip:active {
     overflow: hidden;
 }
 
+/* A page that opens with this section (gallery notice) clears the fixed nav. */
+.contact.contact--page {
+    padding-top: calc(var(--nav-height) + 80px);
+}
+
 .contact::before {
     content: '';
     position: absolute;
@@ -2598,7 +2613,7 @@ a.stack__chip:active {
     transform: translate(-50%, -50%);
     width: 600px;
     height: 600px;
-    background: radial-gradient(circle, rgba(220, 38, 38, 0.06) 0%, transparent 70%);
+    background: radial-gradient(circle, var(--contact-glow) 0%, transparent 70%);
     pointer-events: none;
 }
 
@@ -2817,7 +2832,7 @@ a.stack__chip:active {
     gap: 8px;
     padding: 0 22px;
     border: 0;
-    border-left: 1px solid rgba(255, 255, 255, 0.28);
+    border-left: 1px solid var(--on-accent-rule);
     border-radius: 0 var(--hello-radius) var(--hello-radius) 0;
     background: var(--accent-fill-hover);
     font-size: 0.8rem;
@@ -2958,7 +2973,7 @@ a.stack__chip:active {
     }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767.98px) {
     .contact--field .contact__links {
         align-items: stretch;
         gap: 18px;
@@ -3247,15 +3262,15 @@ a.stack__chip:active {
    RESPONSIVE
    ========================== */
 
-/* ---- Tablet: 1024px ---- */
-@media (max-width: 1024px) {
+/* ---- Tablet and below: under 1024px ---- */
+@media (max-width: 1023.98px) {
     .stack__tools {
         grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
     }
 }
 
-/* ---- Mobile + Tablet: 768px ---- */
-@media (max-width: 768px) {
+/* ---- Phones: under 768px ---- */
+@media (max-width: 767.98px) {
     :root {
         --gutter: 20px;
     }
@@ -3468,8 +3483,8 @@ a.stack__chip:active {
 
 }
 
-/* ---- Small phones: 480px ---- */
-@media (max-width: 480px) {
+/* ---- Small phones: under 480px ---- */
+@media (max-width: 479.98px) {
     :root {
         --gutter: 16px;
     }
@@ -3495,8 +3510,8 @@ a.stack__chip:active {
     }
 }
 
-/* ---- Tiny phones: 375px ---- */
-@media (max-width: 375px) {
+/* ---- Tiny phones: under 380px ---- */
+@media (max-width: 379.98px) {
     .hero__title {
         font-size: clamp(2rem, 10vw, 2.8rem);
     }
@@ -3649,7 +3664,7 @@ a.stack__chip:active {
     }
 }
 
-@media (max-width: 1239px) {
+@media (max-width: 1239.98px) {
     /* No free gutter for the thread: it becomes a hairline under the bar,
        with ticks for the sections (js/main.js measures the bar). */
     .route-thread {
@@ -3764,7 +3779,7 @@ a.stack__chip:active {
             animation-range: normal, exit 0% exit 25%;
         }
 
-        @media (min-width: 700px) {
+        @media (min-width: 768px) {
             .hero__portrait {
                 animation: heroPortraitReveal var(--duration-load) var(--ease-out) both,
                            hero-exit-far linear both;
@@ -3780,7 +3795,7 @@ a.stack__chip:active {
             }
         }
 
-        @media (max-width: 699px) {
+        @media (max-width: 767.98px) {
             .hero__content {
                 animation-name: hero-exit-fade;
             }
@@ -3797,7 +3812,7 @@ a.stack__chip:active {
             opacity: calc(1 - 4 * var(--hero-exit, 0));
         }
 
-        @media (min-width: 700px) {
+        @media (min-width: 768px) {
             .hero__content {
                 transform: translate3d(0, calc(var(--parallax-near) * -0.8 * var(--hero-exit, 0)), 0)
                            scale(calc(1 - 0.03 * var(--hero-exit, 0)));
@@ -3812,5 +3827,59 @@ a.stack__chip:active {
                 transform: translate3d(0, calc(var(--parallax-near) * var(--hero-exit, 0)), 0);
             }
         }
+    }
+}
+
+
+/* ==========================
+   TOUCH TARGETS
+   On touch screens every standalone control is at least 44px both ways.
+   The hit area grows through a pseudo-element, so nothing moves and
+   nothing looks different. Links inside a sentence or a meta line get
+   24px, the most their line spacing allows without overlapping.
+   ========================== */
+@media (pointer: coarse) {
+    .nav__logo,
+    .route__link,
+    .stack__chip,
+    .about__lab-caption a,
+    .footer__link,
+    .footer__top {
+        position: relative;
+    }
+
+    .nav__logo::before,
+    .nav__link::before,
+    .theme-toggle::before,
+    .nav__hamburger::before,
+    .route__link::before,
+    .footer__link::before,
+    .footer__top::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: max(100%, 44px);
+        height: max(100%, 44px);
+        transform: translate(-50%, -50%);
+    }
+
+    .stack__chip::before,
+    .about__lab-caption a::before {
+        content: '';
+        position: absolute;
+        inset: -4px 0;
+    }
+
+    /* Footer links keep the roomy rows they have on phones at every width. */
+    .footer__list {
+        gap: 0;
+    }
+
+    .footer__link,
+    .footer__top {
+        min-height: 44px;
+        align-items: center;
+        padding: 0;
     }
 }

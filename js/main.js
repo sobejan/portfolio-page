@@ -71,8 +71,8 @@ document.addEventListener('DOMContentLoaded', () => {
         link.addEventListener('click', () => setMenuOpen(false));
     });
 
-    // Inline links take over from 700px up; don't leave the overlay open behind them.
-    const inlineNavQuery = window.matchMedia('(min-width: 700px)');
+    // Inline links take over from 768px up; don't leave the overlay open behind them.
+    const inlineNavQuery = window.matchMedia('(min-width: 768px)');
     inlineNavQuery.addEventListener('change', (e) => {
         if (e.matches && isMenuOpen()) setMenuOpen(false);
     });
@@ -119,6 +119,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const rootStyles = getComputedStyle(document.documentElement);
     const REVEAL_MS = parseFloat(rootStyles.getPropertyValue('--duration-reveal')) || 0;
     const STAGGER_MS = parseFloat(rootStyles.getPropertyValue('--stagger-step')) || 0;
+    const LINE_STEP_MS = parseFloat(rootStyles.getPropertyValue('--reveal-line-step')) || 0;
+    const RESTORE_SLACK_MS = 200;      // margin on the timer that backs up transitionend
 
     Object.entries(REVEAL_PATTERNS).forEach(([pattern, selectors]) => {
         document.querySelectorAll(selectors.join(', ')).forEach((el) => { el.dataset.reveal = pattern; });
@@ -154,7 +156,13 @@ document.addEventListener('DOMContentLoaded', () => {
             rootMargin: '0px 0px -60px 0px'
         });
 
-        revealElements.forEach((el) => el.classList.add('reveal-on-scroll'));
+        // Whatever is already on screen (a reload mid-page, a link to an anchor) stays
+        // as it is: hiding it now would make it blink.
+        const isOnScreen = (el) => {
+            const box = el.getBoundingClientRect();
+            return box.bottom > 0 && box.top < window.innerHeight;
+        };
+        revealElements.filter((el) => !isOnScreen(el)).forEach((el) => el.classList.add('reveal-on-scroll'));
         targets.forEach((el) => revealObserver.observe(el));
 
         // Nothing stays hidden when the page is printed, or when focus lands inside it.
@@ -271,7 +279,17 @@ document.addEventListener('DOMContentLoaded', () => {
         const lines = el.querySelectorAll('.line');
         const lastLine = lines[lines.length - 1];
         if (!lastLine) return;
-        lastLine.addEventListener('transitionend', () => restoreOriginal(el), { once: true });
+        // transitionend never fires if the transition is cancelled (tab hidden, motion
+        // switched off mid-reveal), and split lines must not outlive a resize: a timer
+        // backs the event up.
+        let isRestored = false;
+        const restore = () => {
+            if (isRestored || !el.classList.contains('is-split')) return;
+            isRestored = true;
+            restoreOriginal(el);
+        };
+        lastLine.addEventListener('transitionend', restore, { once: true });
+        setTimeout(restore, REVEAL_MS + lines.length * LINE_STEP_MS + MAX_STAGGER * STAGGER_MS + RESTORE_SLACK_MS);
     }
 
 
