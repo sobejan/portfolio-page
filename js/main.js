@@ -4,6 +4,10 @@
 
 document.addEventListener('DOMContentLoaded', () => {
 
+    // Footer year: markup holds a static fallback, JS keeps it current.
+    const currentYear = String(new Date().getFullYear());
+    document.querySelectorAll('[data-year]').forEach(el => { el.textContent = currentYear; });
+
     const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     const prefersReducedMotion = () => reducedMotionQuery.matches;
     const RESPLIT_DEBOUNCE_MS = 150;

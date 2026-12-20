@@ -95,31 +95,35 @@
     </main>
 
     <!-- ========== FOOTER ========== -->
-    <footer class="footer">
+    <footer class="footer" id="footer">
         <div class="container">
-            <div class="footer__top">
-                <span class="nav__logo-text" style="font-size: 1.8rem;">SS<span class="nav__logo-dot">.</span></span>
+            <div class="footer__main">
+                <p class="footer__sign">Sobejan<br>Srikanthan<span class="footer__dot" aria-hidden="true">.</span></p>
+                <nav class="footer__nav" aria-label="Footer">
+                    <div class="footer__group">
+                        <h2 class="footer__label" id="footer-navigate">Navigate</h2>
+                        <ul class="footer__list" aria-labelledby="footer-navigate">
+                            <li><a href="index.html#about" class="footer__link"><span class="footer__link-text">About</span></a></li>
+                            <li><a href="index.html#skills" class="footer__link"><span class="footer__link-text">Skills</span></a></li>
+                            <li><a href="index.html#projects" class="footer__link"><span class="footer__link-text">Projects</span></a></li>
+                            <li><a href="index.html#certifications" class="footer__link"><span class="footer__link-text">Certifications</span></a></li>
+                            <li><a href="index.html#contact" class="footer__link"><span class="footer__link-text">Contact</span></a></li>
+                        </ul>
+                    </div>
+                    <div class="footer__group">
+                        <h2 class="footer__label" id="footer-elsewhere">Elsewhere</h2>
+                        <ul class="footer__list" aria-labelledby="footer-elsewhere">
+                            <li><a href="mailto:hello@sobejan.com" class="footer__link footer__link--ext"><span class="footer__link-text">Email</span><span class="footer__arrow" aria-hidden="true">&#8599;</span></a></li>
+                            <li><a href="https://www.linkedin.com/in/sobejan" target="_blank" rel="noopener noreferrer" class="footer__link footer__link--ext"><span class="footer__link-text">LinkedIn</span><span class="footer__arrow" aria-hidden="true">&#8599;</span><span class="visually-hidden"> (opens in a new tab)</span></a></li>
+                            <li><a href="https://github.com/sobejan" target="_blank" rel="noopener noreferrer" class="footer__link footer__link--ext"><span class="footer__link-text">GitHub</span><span class="footer__arrow" aria-hidden="true">&#8599;</span><span class="visually-hidden"> (opens in a new tab)</span></a></li>
+                        </ul>
+                    </div>
+                </nav>
             </div>
-            <div class="footer__grid">
-                <div class="footer__col">
-                    <h4 class="footer__heading">Navigate</h4>
-                    <a href="index.html#about" class="footer__link">About</a>
-                    <a href="index.html#skills" class="footer__link">Skills</a>
-                    <a href="index.html#projects" class="footer__link">Projects</a>
-                    <a href="index.html#certifications" class="footer__link">Certifications</a>
-                </div>
-                <div class="footer__col">
-                    <h4 class="footer__heading">Connect</h4>
-                    <a href="mailto:hello@sobejan.com" class="footer__link footer__link--accent">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;margin-right:6px;margin-bottom:2px"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg>hello@sobejan.com
-                    </a>
-                    <a href="https://www.linkedin.com/in/sobejan" target="_blank" rel="noopener noreferrer" class="footer__link">LinkedIn</a>
-                    <a href="https://github.com/sobejan" target="_blank" rel="noopener noreferrer" class="footer__link">GitHub</a>
-                </div>
-            </div>
-            <div class="footer__bottom">
-                <p>&copy; 2026 Sobejan Srikanthan. All rights reserved.</p>
-                <a href="index.html" class="footer__top-link">Back to Home</a>
+            <div class="footer__bar">
+                <p class="footer__copy">&copy; <span data-year>2026</span> Sobejan Srikanthan</p>
+                <p class="footer__place">Toronto, Canada</p>
+                <a href="#top" class="footer__top"><span class="footer__link-text">Back to top</span><span class="footer__top-arrow" aria-hidden="true">&#8593;</span></a>
             </div>
         </div>
     </footer>
