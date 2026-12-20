@@ -125,7 +125,7 @@
             <div class="about__grid">
                 <div class="about__body">
                     <h2 class="about__title" id="about-title" data-reveal-lines>I learn security on my own network.</h2>
-                    <p class="about__story">I'm Sobejan Srikanthan, a Network and IT Security student at Ontario Tech University. At home I run an Ubuntu server with self-hosted services in Docker, reachable only over Tailscale, with intrusion detection and monitoring on top. I also write Python scripts to automate repetitive technical work.</p>
+                    <p class="about__story">I'm Sobejan Srikanthan, a Network and IT Security student at Ontario Tech University. At home I run an Ubuntu server with self-hosted services in Docker. Most services stay private over Tailscale, and a few dashboards are published through a Cloudflare Tunnel behind Cloudflare Access login. No ports are open on the router, and intrusion detection and monitoring run on top. I also write Python scripts to automate repetitive technical work.</p>
                     <div class="about__next">
                         <p class="about__avail">Looking for a <strong>co-op or internship for summer 2027</strong> in network security, cloud infrastructure, IT operations or data and analytics.</p>
                         <div class="about__actions">
@@ -143,8 +143,8 @@
                         <li class="about__layer"><span class="about__layer-name">Uptime Kuma + ntfy</span><span class="about__layer-role">push alerts on outages</span></li>
                         <li class="about__layer"><span class="about__layer-name">Prometheus, Loki, Grafana</span><span class="about__layer-role">metrics, logs and dashboards</span></li>
                         <li class="about__layer"><span class="about__layer-name">Suricata + CrowdSec</span><span class="about__layer-role">intrusion and abuse detection</span></li>
-                        <li class="about__layer"><span class="about__layer-name">Caddy</span><span class="about__layer-role">the only way in, with TLS</span></li>
-                        <li class="about__layer"><span class="about__layer-name">Tailscale</span><span class="about__layer-role">no ports open on the router</span></li>
+                        <li class="about__layer"><span class="about__layer-name">Caddy</span><span class="about__layer-role">reverse proxy with wildcard TLS</span></li>
+                        <li class="about__layer"><span class="about__layer-name">Tailscale + Cloudflare Tunnel</span><span class="about__layer-role">no ports open on the router</span></li>
                     </ol>
                     <figcaption class="about__lab-caption" id="about-lab-caption">My homelab, from the network layer up. <a href="https://github.com/sobejan/homelab" target="_blank" rel="noopener noreferrer">See the configs</a></figcaption>
                 </figure>
@@ -175,6 +175,8 @@
                     <ul class="stack__tools" aria-label="Tools">
                             <li class="stack__item"><span class="stack__node"><svg class="stack__logo" width="26" height="26" aria-hidden="true"><use href="assets/icons/skills.svg#tailscale"/></svg></span><span class="stack__name">Tailscale</span><span class="stack__note">VPN</span></li>
                             <li class="stack__item"><span class="stack__node"><svg class="stack__logo" width="26" height="26" aria-hidden="true"><use href="assets/icons/skills.svg#wireguard"/></svg></span><span class="stack__name">WireGuard</span><span class="stack__note">VPN</span></li>
+                            <li class="stack__item"><span class="stack__node"><svg class="stack__logo" width="26" height="26" aria-hidden="true"><use href="assets/icons/skills.svg#cloudflare"/></svg></span><span class="stack__name">Cloudflare Tunnel</span><span class="stack__note">cloudflared</span></li>
+                            <li class="stack__item"><span class="stack__node"><svg class="stack__logo" width="26" height="26" aria-hidden="true"><use href="assets/icons/skills.svg#cloudflare"/></svg></span><span class="stack__name">Cloudflare Access</span><span class="stack__note">Zero Trust</span></li>
                             <li class="stack__item"><span class="stack__node"><svg class="stack__logo" width="26" height="26" aria-hidden="true"><use href="assets/icons/skills.svg#wireshark"/></svg></span><span class="stack__name">Wireshark</span></li>
                             <li class="stack__item"><span class="stack__node"><svg class="stack__logo" width="26" height="26" aria-hidden="true"><use href="assets/icons/skills.svg#radar"/></svg></span><span class="stack__name">Nmap</span></li>
                             <li class="stack__item"><span class="stack__node"><svg class="stack__logo" width="26" height="26" aria-hidden="true"><use href="assets/icons/skills.svg#shield-alert"/></svg></span><span class="stack__name">Suricata IDS</span></li>
@@ -277,11 +279,11 @@
                 <li class="route route--lead">
                     <div class="route__copy">
                         <h3 class="route__title">Self-Hosted Security Homelab</h3>
-                        <p class="route__stack">Home server / Linux · Docker · Tailscale · Suricata · Grafana</p>
-                        <p class="route__text">An Ubuntu server running self-hosted services in Docker with no ports open on the router. Everything is reached over Tailscale or the home LAN through a Caddy reverse proxy with a wildcard TLS certificate. Suricata and CrowdSec watch for intrusions and abuse, Prometheus, Loki and Grafana collect metrics and logs, and Uptime Kuma sends alerts through ntfy. Backups run nightly.</p>
+                        <p class="route__stack">Home server / Linux · Docker · Tailscale · Cloudflare Tunnel + Access · Suricata · Grafana</p>
+                        <p class="route__text">An Ubuntu server running self-hosted services in Docker with no inbound ports open on the router. Private services are reached over Tailscale or the home LAN through a Caddy reverse proxy with a wildcard TLS certificate. A few dashboards are published through a Cloudflare Tunnel, each behind Cloudflare Access SSO. Suricata and CrowdSec watch for intrusions and abuse, Prometheus, Loki and Grafana collect metrics and logs, and Uptime Kuma sends alerts through ntfy. Backups run nightly.</p>
                         <a class="route__link" href="https://github.com/sobejan/homelab" target="_blank" rel="noopener noreferrer">View on GitHub&nbsp;<span aria-hidden="true">&#8599;</span></a>
                     </div>
-                    <ol class="trace trace--hops-5" aria-label="How a request moves through the homelab">
+                    <ol class="trace trace--hops-5" aria-label="How a private request moves through the homelab">
                         <li class="trace__hop"><span class="trace__node"><svg class="trace__logo" width="24" height="24" aria-hidden="true"><use href="assets/icons/skills.svg#tailscale"/></svg></span><span class="trace__name">Tailscale</span><span class="trace__note">private access</span></li>
                         <li class="trace__hop"><span class="trace__node"><svg class="trace__logo" width="24" height="24" aria-hidden="true"><use href="assets/icons/skills.svg#caddy"/></svg></span><span class="trace__name">Caddy</span><span class="trace__note">TLS proxy</span></li>
                         <li class="trace__hop"><span class="trace__node"><svg class="trace__logo" width="24" height="24" aria-hidden="true"><use href="assets/icons/skills.svg#docker"/></svg></span><span class="trace__name">Docker</span><span class="trace__note">services</span></li>
