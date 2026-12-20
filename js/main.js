@@ -257,4 +257,30 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }, CURSOR_BLINK_MS);
 
+
+    /* --------------------------------------------------
+       GLASS SHEEN: the About buttons' highlight follows the pointer
+       (css/styles.css reads --glass-x / --glass-y as 0–1 fractions)
+       -------------------------------------------------- */
+    document.querySelectorAll('.about__cta').forEach(button => {
+        let frame = 0;
+        button.addEventListener('pointermove', event => {
+            if (prefersReducedMotion() || frame) return;
+            frame = requestAnimationFrame(() => {
+                frame = 0;
+                const rect = button.getBoundingClientRect();
+                const x = Math.min(Math.max((event.clientX - rect.left) / rect.width, 0), 1);
+                const y = Math.min(Math.max((event.clientY - rect.top) / rect.height, 0), 1);
+                button.style.setProperty('--glass-x', x.toFixed(3));
+                button.style.setProperty('--glass-y', y.toFixed(3));
+            });
+        });
+        button.addEventListener('pointerleave', () => {
+            cancelAnimationFrame(frame);
+            frame = 0;
+            button.style.removeProperty('--glass-x');
+            button.style.removeProperty('--glass-y');
+        });
+    });
+
 });

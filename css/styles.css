@@ -832,14 +832,158 @@ ul, ol { list-style: none; }
     font-weight: 600;
 }
 
+/* fit-content keeps the glow centred on the buttons, not the whole column */
 .about__actions {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
+    width: fit-content;
+    max-width: 100%;
+    --cta-glow: rgba(220, 38, 38, 0.42);
 }
 
-.about__cta {
+/* When the pair stacks, a column keeps the box (and the glow) as wide as
+   the widest button instead of the full row */
+@media (max-width: 420px) {
+    .about__actions {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+/* Soft red glow behind both buttons; the glass blurs and saturates it */
+.about__actions::before {
+    content: '';
+    position: absolute;
+    inset: -32px -40px;
+    background: radial-gradient(closest-side, var(--cta-glow), transparent);
+    opacity: 0.75;
+    pointer-events: none;
+    transform: scale(0.96);
+    transition:
+        opacity 320ms var(--ease-out),
+        transform 320ms var(--ease-out);
+}
+
+.about__actions:has(.about__cta:hover, .about__cta:focus-visible)::before {
+    opacity: 1;
+    transform: scale(1.04);
+}
+
+/* ---- Flat glass CTAs (About only; global .btn styles untouched) ----
+   element  flat translucent red + backdrop blur/saturate, so the canvas
+            and the glow behind show through; 1px light rim, no depth shading
+   ::after  sheen: oversized radial highlight moved by background-position,
+            following --glass-x / --glass-y (set by js/main.js on pointermove)
+   Light needs a denser fill than dark to keep white text at AA. */
+.btn.about__cta {
+    --glass-fill: rgba(185, 28, 28, 0.9);
+    --glass-solid: var(--accent-fill-hover);
+    --glass-blur: blur(10px) saturate(160%);
+    --glass-rim: rgba(255, 255, 255, 0.22);
+    --glass-sheen: rgba(255, 255, 255, 0.1);
+    --glass-x: 0.5;
+    --glass-y: 0.5;
+
+    position: relative;
+    isolation: isolate;
     padding: 14px 28px;
+    border: 0;
+    border-radius: 999px;
+    color: var(--on-accent);
+    background: var(--glass-fill);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: inset 0 0 0 1px var(--glass-rim);
+    transition: transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+:root[data-theme="dark"] .btn.about__cta {
+    --glass-fill: rgba(220, 38, 38, 0.5);
+    --glass-rim: rgba(255, 255, 255, 0.16);
+    --glass-sheen: rgba(255, 255, 255, 0.16);
+}
+
+.btn.about__cta::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    /* A 200% image puts its centre at (x, y) of the button when positioned
+       at (1 - x, 1 - y); the highlight fills 45% of that image. */
+    background: radial-gradient(closest-side, var(--glass-sheen), transparent 45%) no-repeat;
+    background-size: 200% 200%;
+    background-position:
+        calc((1 - var(--glass-x)) * 100%)
+        calc((1 - var(--glass-y)) * 100%);
+    opacity: 0;
+    transition:
+        opacity var(--duration-fast) var(--ease-out),
+        background-position 600ms var(--ease-out);
+}
+
+.btn.about__cta:hover {
+    background: var(--glass-fill);
+}
+
+.btn.about__cta:hover::after,
+.btn.about__cta:focus-visible::after {
+    opacity: 1;
+}
+
+.btn.about__cta:active {
+    transform: scale(0.97);
+    transition: transform var(--duration-fast) var(--ease-out);
+}
+
+/* The theme cross-fade (.theme-transition * { transition: … !important })
+   would drop this motion for 300ms; keep it. */
+.theme-transition .btn.about__cta {
+    transition: transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+
+.theme-transition .btn.about__cta::after {
+    transition:
+        opacity var(--duration-fast) var(--ease-out),
+        background-position 600ms var(--ease-out) !important;
+}
+
+.theme-transition .about__actions::before {
+    transition:
+        opacity 320ms var(--ease-out),
+        transform 320ms var(--ease-out) !important;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .btn.about__cta,
+    .btn.about__cta:hover {
+        background: var(--glass-solid);
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .btn.about__cta,
+    .btn.about__cta:hover {
+        background: var(--glass-solid);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .btn.about__cta,
+    .btn.about__cta:active,
+    .about__actions::before,
+    .about__actions:has(.about__cta:hover, .about__cta:focus-visible)::before {
+        transform: none;
+    }
+
+    .btn.about__cta::after {
+        transition: none;
+    }
 }
 
 .about a:focus-visible {
