@@ -324,69 +324,63 @@
     </section>
 
     <!-- ========== EDUCATION & CREDENTIALS SECTION ========== -->
-    <section class="certifications" id="certifications">
+    <section class="certifications" id="certifications" aria-labelledby="certifications-title">
+        <canvas class="certifications__subnets" aria-hidden="true"></canvas>
         <div class="container">
-            <span class="label">Credentials</span>
-            <h2 class="section-title" style="text-align:center; margin-bottom: 48px;">Education &amp;<br>Credentials</h2>
-            <div class="certifications__grid">
-                <div class="certifications__card">
-                    <div class="certifications__card-icon">
-                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
-                    </div>
-                    <h3 class="certifications__card-title">Ontario Tech University</h3>
-                    <p class="certifications__card-text">Network and IT Security Program. Currently pursuing studies in network engineering, system administration, and cybersecurity fundamentals.</p>
-                    <span class="certifications__card-status certifications__card-status--progress">In Progress</span>
-                </div>
+            <header class="certifications__head">
+                <span class="label">Credentials</span>
+                <h2 class="section-title" id="certifications-title">Education &amp; Credentials</h2>
+                <p class="certifications__intro">One route, from my program at Ontario Tech to the CCNA. The stops on the way are the six CCNA exam topic areas I&rsquo;m studying.</p>
+            </header>
 
-                <div class="certifications__card certifications__card--placeholder">
-                    <div class="certifications__card-icon">
-                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <ol class="track" aria-label="Route from Ontario Tech University to the CCNA">
+                <li class="track__stop track__end track__end--origin" tabindex="0">
+                    <span class="track__tag">Start</span>
+                    <span class="track__node"><svg class="track__icon" width="28" height="28" aria-hidden="true"><use href="assets/icons/skills.svg#school"/></svg></span>
+                    <div class="track__copy">
+                        <h3 class="track__title">Ontario Tech University</h3>
+                        <p class="track__text">Network and IT Security Program. Studying network engineering, system administration and cybersecurity fundamentals.</p>
+                        <span class="track__status">In progress</span>
                     </div>
-                    <h3 class="certifications__card-title">Certification Roadmap</h3>
-                    <p class="certifications__card-text">CompTIA certifications, added here as each one is completed.</p>
-                    <ul class="certifications__roadmap">
-                        <li>CompTIA A+ <span class="certifications__roadmap-tag">Planned</span></li>
-                        <li>CompTIA Network+ <span class="certifications__roadmap-tag">Planned</span></li>
-                        <li>CompTIA Security+ <span class="certifications__roadmap-tag">Planned</span></li>
-                    </ul>
-                </div>
+                </li>
 
+                <li class="track__leg">
+                    <div class="track__leg-head">
+                        <h3 class="track__title">Certification Roadmap</h3>
+                        <p class="track__leg-note">CCNA 200-301 exam topics</p>
+                    </div>
+                    <ol class="track__hops">
+                        <li class="track__stop track__hop" tabindex="0"><span class="track__node"><svg class="track__icon" width="22" height="22" aria-hidden="true"><use href="assets/icons/skills.svg#network"/></svg></span><span class="track__label"><span class="track__num">1.0</span><span class="track__name">Network Fundamentals</span></span></li>
+                        <li class="track__stop track__hop" tabindex="0"><span class="track__node"><svg class="track__icon" width="22" height="22" aria-hidden="true"><use href="assets/icons/skills.svg#ethernet-port"/></svg></span><span class="track__label"><span class="track__num">2.0</span><span class="track__name">Network Access</span></span></li>
+                        <li class="track__stop track__hop" tabindex="0"><span class="track__node"><svg class="track__icon" width="22" height="22" aria-hidden="true"><use href="assets/icons/skills.svg#route"/></svg></span><span class="track__label"><span class="track__num">3.0</span><span class="track__name">IP Connectivity</span></span></li>
+                        <li class="track__stop track__hop" tabindex="0"><span class="track__node"><svg class="track__icon" width="22" height="22" aria-hidden="true"><use href="assets/icons/skills.svg#server-cog"/></svg></span><span class="track__label"><span class="track__num">4.0</span><span class="track__name">IP Services</span></span></li>
+                        <li class="track__stop track__hop" tabindex="0"><span class="track__node"><svg class="track__icon" width="22" height="22" aria-hidden="true"><use href="assets/icons/skills.svg#lock"/></svg></span><span class="track__label"><span class="track__num">5.0</span><span class="track__name">Security Fundamentals</span></span></li>
+                        <li class="track__stop track__hop" tabindex="0"><span class="track__node"><svg class="track__icon" width="22" height="22" aria-hidden="true"><use href="assets/icons/skills.svg#code-xml"/></svg></span><span class="track__label"><span class="track__num">6.0</span><span class="track__name">Automation and Programmability</span></span></li>
+                    </ol>
+                </li>
+
+                <li class="track__stop track__end track__end--dest" tabindex="0">
+                    <span class="track__tag">Destination</span>
+                    <span class="track__node track__node--progress"><svg class="track__icon" width="30" height="30" aria-hidden="true"><use href="assets/icons/skills.svg#cisco"/></svg></span>
+                    <div class="track__copy">
+                        <h3 class="track__title">CCNA</h3>
+                        <p class="track__note">in progress,<br>target July 2027</p>
+                    </div>
+                </li>
                 <!--
-                Uncomment when CompTIA A+ is earned:
-                <div class="certifications__card">
-                    <div class="certifications__card-icon">
-                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+                When the CCNA is earned, swap the destination stop above for this one:
+                <li class="track__stop track__end track__end--dest track__end--earned" tabindex="0">
+                    <span class="track__tag">Destination</span>
+                    <span class="track__node"><svg class="track__icon" width="30" height="30" aria-hidden="true"><use href="assets/icons/skills.svg#cisco"/></svg></span>
+                    <div class="track__copy">
+                        <h3 class="track__title">CCNA</h3>
+                        <p class="track__note">Earned</p>
                     </div>
-                    <h3 class="certifications__card-title">CompTIA A+</h3>
-                    <p class="certifications__card-text">Foundational IT certification covering hardware, software, networking, and troubleshooting essentials.</p>
-                    <span class="certifications__card-status">Completed</span>
-                </div>
+                </li>
                 -->
 
-                <!--
-                Uncomment when CompTIA Network+ is earned:
-                <div class="certifications__card">
-                    <div class="certifications__card-icon">
-                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    </div>
-                    <h3 class="certifications__card-title">CompTIA Network+</h3>
-                    <p class="certifications__card-text">Validates networking concepts, infrastructure, operations, and security for IT professionals.</p>
-                    <span class="certifications__card-status">Completed</span>
-                </div>
-                -->
-
-                <!--
-                Uncomment when CompTIA Security+ is earned:
-                <div class="certifications__card">
-                    <div class="certifications__card-icon">
-                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                    </div>
-                    <h3 class="certifications__card-title">CompTIA Security+</h3>
-                    <p class="certifications__card-text">Cybersecurity certification covering threats, attacks, vulnerabilities, and security operations.</p>
-                    <span class="certifications__card-status">Completed</span>
-                </div>
-                -->
-            </div>
+                <li class="track__line" aria-hidden="true"><span class="track__signal"></span></li>
+            </ol>
         </div>
     </section>
 
@@ -456,5 +450,6 @@
     <script src="js/about-network.js" defer></script>
     <script src="js/skills-flow.js" defer></script>
     <script src="js/projects-radar.js" defer></script>
+    <script src="js/certifications-subnets.js" defer></script>
 </body>
 </html>

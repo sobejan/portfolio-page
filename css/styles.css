@@ -42,6 +42,7 @@
     --skills-text-glow: rgba(255, 255, 255, 0.95); /* white halo hugging lane text */
     --projects-text-glow: rgba(255, 255, 255, 0.95); /* same halo for project rows */
     --projects-link: var(--accent-ink);          /* link red, AA over the radar */
+    --certs-text-glow: rgba(255, 255, 255, 0.95);   /* halo for credentials text */
     --duration-theme: 300ms;
     --font-display: 'Plus Jakarta Sans', 'Helvetica Neue', 'Segoe UI', Arial, sans-serif;
     --font-body: 'Plus Jakarta Sans', 'Helvetica Neue', 'Segoe UI', Arial, sans-serif;
@@ -96,6 +97,7 @@
     --skills-text-glow: rgba(255, 255, 255, 0.22);
     --projects-text-glow: rgba(255, 255, 255, 0.22);
     --projects-link: var(--accent);
+    --certs-text-glow: rgba(255, 255, 255, 0.22);
 }
 
 /* Short colour cross-fade while the theme swaps (class added by js/theme.js,
@@ -734,9 +736,6 @@ ul, ol { list-style: none; }
 .skills__category.reveal-on-scroll:nth-child(5) { transition-delay: 0.24s; }
 .skills__category.reveal-on-scroll:nth-child(6) { transition-delay: 0.30s; }
 
-.certifications__card.reveal-on-scroll:nth-child(2) { transition-delay: 0.08s; }
-.certifications__card.reveal-on-scroll:nth-child(3) { transition-delay: 0.16s; }
-.certifications__card.reveal-on-scroll:nth-child(4) { transition-delay: 0.24s; }
 
 
 /* ==========================
@@ -1842,125 +1841,530 @@ a.stack__chip:active {
 
 
 /* ==========================
-   CERTIFICATIONS
+   EDUCATION & CREDENTIALS
+   One route, read hop by hop: Ontario Tech is the origin, the six CCNA
+   exam topic areas are the hops, the CCNA is the destination. A signal
+   runs the route once (CSS, transform only) and the CCNA ring pulses.
+   js/certifications-subnets.js draws the subnet hairlines behind it and
+   sets --f, each stop's share of the route, so hops light as it passes.
    ========================== */
 .certifications {
-    padding: 70px 0;
+    --end-node: 72px;
+    --hop-node: 52px;
+    --track-ink: color-mix(in srgb, var(--white) 22%, transparent);
+    --signal-delay: 0.6s;
+    --signal-run: 7s;                  /* travel is the first 90% */
+    --pulse-cycle: 3.4s;
+    position: relative;
+    padding: clamp(96px, 4rem + 5vw, 144px) 0;
     background: var(--bg-primary);
+    border-top: 1px solid var(--border-subtle);
     overflow: hidden;
+    overflow: clip;
+}
+
+.certifications__subnets {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.6;
 }
 
 .certifications > .container {
-    width: 100%;
-    text-align: center;
+    position: relative;
+    z-index: 1;
 }
 
-.certifications .label {
-    text-align: center;
-    margin-bottom: 16px;
+.certifications__head .label {
+    margin-bottom: 8px;
 }
 
-.certifications__grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px;
-    max-width: 760px;
-    margin: 0 auto;
-    text-align: left;
-}
-
-.certifications__card {
-    background: var(--bg-card);
-    border: 1px solid var(--border-subtle);
-    border-radius: 16px;
-    padding: 32px 24px;
-    transition: border-color 0.3s var(--ease), transform 0.3s var(--ease);
-}
-
-.certifications__card:hover {
-    border-color: var(--border-medium);
-    transform: translateY(-4px);
-}
-
-.certifications__card-icon {
-    color: var(--accent);
-    margin-bottom: 20px;
-}
-
-.certifications__card-title {
-    font-family: var(--font-display);
-    font-size: 1.1rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    margin-bottom: 12px;
-    color: var(--white);
-}
-
-.certifications__card-text {
-    font-size: 0.88rem;
+.certifications__intro {
+    margin-top: 14px;
+    max-width: 52ch;
+    font-size: 1.05rem;
+    line-height: 1.55;
     color: var(--text-secondary);
-    line-height: 1.6;
-    margin-bottom: 16px;
 }
 
-.certifications__card-status {
+/* A close white halo: the hairlines never touch a letter. */
+.certifications__head,
+.track__tag,
+.track__copy,
+.track__leg-head,
+.track__label {
+    text-shadow: 0 0 6px var(--certs-text-glow), 0 0 14px var(--certs-text-glow);
+}
+
+/* ---- The route: three rows (tags, nodes, copy) shared through subgrid ---- */
+.track {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 2.4fr) minmax(0, 6fr) minmax(0, 1.6fr);
+    grid-template-rows: auto auto auto;
+    row-gap: 22px;
+    margin-top: clamp(56px, 2rem + 4vw, 96px);
+    list-style: none;
+}
+
+/* Fade only: the canvas reads the stops' layout positions. */
+.track.reveal-on-scroll {
+    transform: none;
+}
+
+.track > li {
+    grid-row: 1 / span 3;
+    display: grid;
+    grid-template-rows: subgrid;
+}
+
+.track__end--origin {
+    grid-column: 1;
+    justify-items: start;
+    padding-right: 28px;
+}
+
+.track__leg {
+    grid-column: 2;
+}
+
+.track__end--dest {
+    grid-column: 3;
+    justify-items: end;
+    text-align: right;
+    padding-left: 20px;
+}
+
+.track__tag {
+    align-self: end;
     font-family: var(--font-mono);
     font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: var(--accent-ink);
-    padding: 4px 12px;
-    background: var(--accent-dim);
-    border-radius: 100px;
-}
-
-.certifications__card-status--progress {
-    color: var(--status-progress);
-    background: var(--status-progress-bg);
-}
-
-.certifications__card--placeholder {
-    border-style: dashed;
-    border-color: var(--border-medium);
-}
-
-.certifications__roadmap {
-    list-style: none;
-    margin: 16px 0 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.certifications__roadmap li {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    font-size: 0.9rem;
-    color: var(--text-primary);
-    padding-bottom: 10px;
-    border-bottom: 1px solid var(--border-subtle);
-}
-
-.certifications__roadmap li:last-child {
-    border-bottom: 0;
-    padding-bottom: 0;
-}
-
-.certifications__roadmap-tag {
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--text-secondary);
 }
 
-.certifications__card--placeholder:hover {
-    border-color: var(--border-subtle);
-    transform: none;
+.track__copy {
+    align-self: start;
+}
+
+.track__title {
+    font-family: var(--font-display);
+    font-size: clamp(1.25rem, 1rem + 0.6vw, 1.55rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    color: var(--white);
+}
+
+.track__text {
+    margin-top: 10px;
+    max-width: 34ch;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: var(--text-secondary);
+}
+
+.track__status,
+.track__note {
+    display: block;
+    margin-top: 10px;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    line-height: 1.4;
+    color: var(--skills-progress);
+}
+
+.track__status {
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+/* The roadmap label hangs over the hops like a bracket, centre to centre. */
+.track__leg-head {
+    position: relative;
+    align-self: end;
+    margin-inline: calc(100% / 12);
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--track-ink);
+}
+
+.track__leg-head::before,
+.track__leg-head::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    width: 1px;
+    height: 8px;
+    background: var(--track-ink);
+}
+
+.track__leg-head::before { left: 0; }
+.track__leg-head::after { right: 0; }
+
+.track__leg-note {
+    margin-top: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    color: var(--text-secondary);
+}
+
+.track__hops {
+    grid-row: 2 / span 2;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-rows: subgrid;
+    list-style: none;
+}
+
+.track__hop {
+    grid-row: span 2;
+    display: grid;
+    grid-template-rows: subgrid;
+    justify-items: center;
+    text-align: center;
+}
+
+.track__label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-self: start;
+    padding-inline: 6px;
+}
+
+.track__num {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--text-secondary);
+    transition: color var(--duration-fast) var(--ease);
+}
+
+.track__name {
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+    hyphens: auto;
+}
+
+/* ---- Nodes: solid discs, so the line seems to pass through them ---- */
+.track__node {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    align-self: center;
+    width: var(--hop-node);
+    height: var(--hop-node);
+    border-radius: 50%;
+    border: 1px solid var(--track-ink);
+    background: var(--bg-primary);
+    color: var(--white);
+    transition: color var(--duration-fast) var(--ease),
+                border-color var(--duration-fast) var(--ease),
+                box-shadow var(--duration-fast) var(--ease),
+                transform var(--duration-fast) var(--ease-out);
+}
+
+.track__end .track__node {
+    width: var(--end-node);
+    height: var(--end-node);
+    border: 1.5px solid var(--white);
+}
+
+.track__icon {
+    width: 22px;
+    height: 22px;
+    fill: currentColor;
+}
+
+.track__end .track__icon {
+    width: 30px;
+    height: 30px;
+}
+
+/* Still in progress: same dashed amber ring as the CCNA in skills. */
+.track__end .track__node--progress {
+    border-style: dashed;
+    border-color: var(--skills-progress);
+}
+
+.track__end--earned .track__node {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.track__end--earned .track__note {
+    color: var(--accent-ink);
+}
+
+/* ---- Hover, focus, press ---- */
+.track__stop {
+    cursor: default;
+    outline: none;
+}
+
+.track__stop:hover .track__node,
+.track__stop:focus-visible .track__node {
+    color: var(--accent);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 6px var(--accent-dim);
+    transform: scale(1.06);
+}
+
+.track__stop:focus-visible .track__node {
+    box-shadow: 0 0 0 3px var(--bg-primary), 0 0 0 5px var(--accent);
+}
+
+.track__stop:active .track__node {
+    transform: scale(0.96);
+}
+
+.track__stop:hover .track__num,
+.track__stop:focus-visible .track__num {
+    color: var(--accent-ink);
+}
+
+/* ---- The line and its signal ---- */
+.track > .track__line {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    align-self: center;
+    display: block;
+    position: relative;
+    height: 2px;
+    margin-inline: calc(var(--end-node) / 2);
+    background: var(--track-ink);
+    clip-path: inset(-8px 0);
+}
+
+.track__signal {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent calc(100% - 180px), var(--accent));
+    transform: translateX(-100%);
+    opacity: 0;
+}
+
+.track__signal::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: -4px;
+    width: 8px;
+    height: 8px;
+    margin-top: -4px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-dim);
+}
+
+.track.revealed .track__signal {
+    animation: track-signal-x var(--signal-run) linear var(--signal-delay) both;
+}
+
+@keyframes track-signal-x {
+    0%   { transform: translateX(-100%); opacity: 1; }
+    90%  { transform: translateX(0); opacity: 1; }
+    100% { transform: translateX(0); opacity: 0; }
+}
+
+/* Each hop lights as the signal reaches it (--f is set by the canvas script). */
+.track__hop .track__node::after,
+.track__node--progress::before {
+    content: '';
+    position: absolute;
+    inset: -1.5px;
+    border-radius: 50%;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.track__hop .track__node::after {
+    border: 1.5px solid var(--accent);
+    box-shadow: 0 0 0 5px var(--accent-dim);
+}
+
+.track__hop:nth-child(1) { --f: 0.19; }
+.track__hop:nth-child(2) { --f: 0.32; }
+.track__hop:nth-child(3) { --f: 0.45; }
+.track__hop:nth-child(4) { --f: 0.58; }
+.track__hop:nth-child(5) { --f: 0.71; }
+.track__hop:nth-child(6) { --f: 0.84; }
+
+.track.revealed .track__hop .track__node::after {
+    animation: track-hop-flash 1.6s var(--ease) both;
+    animation-delay: calc(var(--signal-delay) + var(--signal-run) * 0.9 * var(--f) - 0.15s);
+}
+
+@keyframes track-hop-flash {
+    0%   { opacity: 0; }
+    18%  { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+/* The CCNA receives it: a soft amber ring, breathing out. */
+.track__node--progress::before {
+    border: 1.5px solid var(--skills-progress);
+}
+
+.track.revealed .track__node--progress::before {
+    animation: track-pulse var(--pulse-cycle) var(--ease-out) infinite;
+    animation-delay: calc(var(--signal-delay) + var(--signal-run) * 0.9);
+}
+
+@keyframes track-pulse {
+    0%        { transform: scale(1); opacity: 0.6; }
+    70%, 100% { transform: scale(1.6); opacity: 0; }
+}
+
+/* ---- Below 1140px the route turns vertical ---- */
+@media (max-width: 1139px) {
+    .certifications {
+        --end-node: 64px;
+        --hop-node: 46px;
+    }
+
+    .track {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: none;
+        row-gap: 0;
+        max-width: 640px;
+    }
+
+    .track > li {
+        grid-row: auto;
+        grid-column: 1;
+        grid-template-columns: var(--end-node) minmax(0, 1fr);
+        grid-template-rows: none;
+        column-gap: 20px;
+        row-gap: 6px;
+        justify-items: start;
+        text-align: left;
+        padding: 0;
+    }
+
+    .track__end .track__node {
+        grid-column: 1;
+        grid-row: 1 / span 2;
+    }
+
+    .track__end--origin .track__node { align-self: start; }
+    .track__end--dest .track__node { align-self: end; }
+
+    .track__tag,
+    .track__copy {
+        grid-column: 2;
+    }
+
+    .track__tag {
+        align-self: start;
+        padding-top: 4px;
+    }
+
+    .track > .track__leg {
+        padding: 40px 0;
+        row-gap: 18px;
+    }
+
+    .track__leg-head {
+        grid-column: 2;
+        margin: 0;
+        padding-bottom: 0;
+        border-bottom: 0;
+    }
+
+    .track__leg-head::before,
+    .track__leg-head::after {
+        display: none;
+    }
+
+    .track__hops {
+        grid-column: 1 / -1;
+        grid-row: auto;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: none;
+        gap: 14px;
+    }
+
+    .track__hop {
+        grid-row: auto;
+        grid-template-columns: var(--end-node) minmax(0, 1fr);
+        grid-template-rows: none;
+        column-gap: 20px;
+        align-items: center;
+        text-align: left;
+    }
+
+    .track__hop .track__node {
+        justify-self: center;
+    }
+
+    .track__label {
+        align-self: center;
+        justify-self: stretch;
+        flex-direction: row;
+        align-items: baseline;
+        gap: 10px;
+        padding: 0;
+    }
+
+    .track__num {
+        flex: none;
+    }
+
+    .track > .track__line {
+        position: absolute;
+        grid-row: auto;
+        grid-column: auto;
+        align-self: stretch;
+        top: calc(var(--end-node) / 2);
+        bottom: calc(var(--end-node) / 2);
+        left: calc(var(--end-node) / 2 - 1px);
+        width: 2px;
+        height: auto;
+        margin: 0;
+        clip-path: inset(0 -8px);
+    }
+
+    .track__signal {
+        background: linear-gradient(180deg, transparent calc(100% - 140px), var(--accent));
+        transform: translateY(-100%);
+    }
+
+    .track__signal::after {
+        top: auto;
+        right: auto;
+        bottom: -4px;
+        left: 50%;
+        margin: 0 0 0 -4px;
+    }
+
+    .track.revealed .track__signal {
+        animation-name: track-signal-y;
+    }
+}
+
+@keyframes track-signal-y {
+    0%   { transform: translateY(-100%); opacity: 1; }
+    90%  { transform: translateY(0); opacity: 1; }
+    100% { transform: translateY(0); opacity: 0; }
+}
+
+/* One still frame: the route, no signal, no pulse. */
+@media (prefers-reduced-motion: reduce) {
+    .track.revealed .track__signal,
+    .track.revealed .track__hop .track__node::after,
+    .track.revealed .track__node--progress::before {
+        animation: none;
+        opacity: 0;
+    }
 }
 
 
@@ -2141,10 +2545,6 @@ a.stack__chip:active {
     .stack__tools {
         grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
     }
-
-    .certifications__grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
 }
 
 /* ---- Mobile + Tablet: 768px ---- */
@@ -2307,15 +2707,6 @@ a.stack__chip:active {
     .stack__node {
         width: 54px;
         height: 54px;
-    }
-
-    .certifications {
-        padding: 40px 0;
-    }
-
-    .certifications__grid {
-        grid-template-columns: 1fr;
-        gap: 16px;
     }
 
     .contact {
