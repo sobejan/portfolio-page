@@ -21,13 +21,25 @@ document.addEventListener('DOMContentLoaded', () => {
     const menuOverlay = document.getElementById('menuOverlay');
 
     const heroSection = document.getElementById('hero');
-    const handleNavScroll = () => {
-        const scrollY = window.scrollY || document.documentElement.scrollTop;
-        const heroBottom = heroSection ? heroSection.offsetTop + heroSection.offsetHeight : 300;
-        nav.classList.toggle('scrolled', scrollY > heroBottom - 100);
+    const NAV_SOLID_BEFORE_PX = 100;   // the bar turns solid this far before the hero ends
+    const NAV_SOLID_FALLBACK_PX = 300; // pages without a hero
+    const measureHeroBottom = () => (heroSection
+        ? heroSection.offsetTop + heroSection.offsetHeight
+        : NAV_SOLID_FALLBACK_PX);
+    // Measured on resize only, so scrolling never reads layout.
+    let heroBottom = measureHeroBottom();
+    window.addEventListener('resize', debounce(() => { heroBottom = measureHeroBottom(); }, RESPLIT_DEBOUNCE_MS));
+
+    const handleNavScroll = (scrollY) => {
+        nav.classList.toggle('scrolled', scrollY > heroBottom - NAV_SOLID_BEFORE_PX);
     };
-    window.addEventListener('scroll', handleNavScroll, { passive: true });
-    handleNavScroll();
+    // Inside js/motion.js's frame loop where it exists; a plain listener elsewhere.
+    if (window.Motion) {
+        window.Motion.onScroll(({ y }) => handleNavScroll(y));
+    } else {
+        window.addEventListener('scroll', () => handleNavScroll(window.scrollY), { passive: true });
+        handleNavScroll(window.scrollY);
+    }
 
     // Content behind the open menu is made inert so keyboard focus stays in the menu.
     const pageRegions = [document.getElementById('main'), document.getElementById('footer')]
@@ -82,44 +94,77 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
     /* --------------------------------------------------
-       SCROLL REVEAL ANIMATION
+       SCROLL REVEAL — three patterns, used everywhere:
+         rise:  fades up (body copy, cards)
+         trace: wipes in along the route; never moves, because the
+                canvases draw at these elements' layout positions
+         rule:  a section's top rule draws across
+       Headings use the line reveal ([data-reveal-lines]) below.
+       Whatever enters together is staggered in page order, so every
+       section reads heading → body → items.
        -------------------------------------------------- */
-    const revealElements = document.querySelectorAll(
-        '.about__story, .about__next, .about__lab, .skills__category, .route, .certifications__head, .track, .contact__content'
-    );
+    const REVEAL_PATTERNS = {
+        rise: [
+            '.about__story', '.about__next', '.about__lab',
+            '.skills__banner .label', '.skills__intro',
+            '.projects__head .label', '.projects__intro', '.route',
+            '.certifications__head .label', '.certifications__intro',
+            '.contact__content > .label', '.contact__title', '.contact__desc', '.contact__term', '.contact__links',
+            '.footer__sign', '.footer__group',
+        ],
+        trace: ['.stack__lane', '.track'],
+        rule: ['.footer'],
+    };
+    const MAX_STAGGER = 6;
+    const rootStyles = getComputedStyle(document.documentElement);
+    const REVEAL_MS = parseFloat(rootStyles.getPropertyValue('--duration-reveal')) || 0;
+    const STAGGER_MS = parseFloat(rootStyles.getPropertyValue('--stagger-step')) || 0;
+
+    Object.entries(REVEAL_PATTERNS).forEach(([pattern, selectors]) => {
+        document.querySelectorAll(selectors.join(', ')).forEach((el) => { el.dataset.reveal = pattern; });
+    });
+    const revealElements = [...document.querySelectorAll('[data-reveal]')];
     const lineRevealElements = [...document.querySelectorAll('[data-reveal-lines]')];
+    const revealEndsAt = new WeakMap();
+    let revealObserver = null;
+
+    const reveal = (el, rank = 0) => {
+        if (el.classList.contains('revealed')) return;
+        const stagger = Math.min(rank, MAX_STAGGER);
+        el.style.setProperty('--reveal-i', String(stagger));
+        el.classList.add('revealed');
+        revealEndsAt.set(el, performance.now() + REVEAL_MS + stagger * STAGGER_MS);
+        if (revealObserver) revealObserver.unobserve(el);
+        if (el.hasAttribute('data-reveal-lines') && el.classList.contains('is-split')) restoreAfterReveal(el);
+    };
 
     // Without IntersectionObserver, everything simply stays visible.
     if ('IntersectionObserver' in window) {
-        // Make sure nothing stays hidden when the page is printed or saved as PDF.
-        window.addEventListener('beforeprint', () => {
-            revealElements.forEach(el => el.classList.add('revealed'));
-        });
+        const shouldSplitLines = !prefersReducedMotion();
+        const targets = [...document.querySelectorAll(shouldSplitLines ? '[data-reveal], [data-reveal-lines]' : '[data-reveal]')];
+        const pageOrder = new Map(targets.map((el, i) => [el, i]));
 
-        const revealObserver = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('revealed');
-                    revealObserver.unobserve(entry.target);
-                    if (entry.target.hasAttribute('data-reveal-lines')) restoreAfterReveal(entry.target);
-                }
-            });
+        revealObserver = new IntersectionObserver((entries) => {
+            entries
+                .filter((entry) => entry.isIntersecting)
+                .sort((a, b) => pageOrder.get(a.target) - pageOrder.get(b.target))
+                .forEach((entry, rank) => reveal(entry.target, rank));
         }, {
             threshold: 0.15,
             rootMargin: '0px 0px -60px 0px'
         });
 
-        revealElements.forEach(el => {
-            el.classList.add('reveal-on-scroll');
-            revealObserver.observe(el);
+        revealElements.forEach((el) => el.classList.add('reveal-on-scroll'));
+        targets.forEach((el) => revealObserver.observe(el));
+
+        // Nothing stays hidden when the page is printed, or when focus lands inside it.
+        window.addEventListener('beforeprint', () => targets.forEach((el) => reveal(el)));
+        document.addEventListener('focusin', (event) => {
+            targets.filter((el) => el.contains(event.target)).forEach((el) => reveal(el));
         });
 
         // Line-by-line reveal is motion only: with reduced motion the text stays as written.
-        if (!prefersReducedMotion()) {
-            window.addEventListener('beforeprint', () => {
-                lineRevealElements.forEach(el => el.classList.add('revealed'));
-            });
-            lineRevealElements.forEach(el => revealObserver.observe(el));
+        if (shouldSplitLines) {
             document.fonts.ready.then(() => lineRevealElements.forEach(splitLines));
             window.addEventListener('resize', debounce(resplitUnrevealed, RESPLIT_DEBOUNCE_MS));
         }
@@ -231,44 +276,137 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
     /* --------------------------------------------------
-       ACTIVE NAV SECTION TRACKING
+       ACTIVE SECTION — nav links, the sliding indicator and the
+       thread's nodes switch together (driven by ROUTE below; a
+       plain observer on pages without js/motion.js).
        -------------------------------------------------- */
     const sections = document.querySelectorAll('section[id]');
     const menuLinks = document.querySelectorAll('.menu-overlay__link, .nav__link');
+    const navLinkBar = document.querySelector('.nav__links');
+    const indicator = navLinkBar ? navLinkBar.querySelector('.nav__indicator') : null;
+    const INDICATOR_BASE_PX = 100;     // the indicator's CSS width; scaled to each link
+    let activeId = null;
 
-    const sectionObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                const id = entry.target.id;
-                menuLinks.forEach(link => {
-                    const isCurrent = link.getAttribute('href') === `#${id}`;
-                    link.classList.toggle('is-active', isCurrent);
-                    if (isCurrent) link.setAttribute('aria-current', 'true');
-                    else link.removeAttribute('aria-current');
-                });
-            }
+    // Reads link geometry only when the active link changes or the bar resizes.
+    const placeIndicator = (isInstant) => {
+        if (!indicator) return;
+        const link = activeId ? navLinkBar.querySelector(`.nav__link[href="#${CSS.escape(activeId)}"]`) : null;
+        const isShown = Boolean(link && link.offsetWidth);
+        indicator.classList.toggle('is-on', isShown);
+        if (!isShown) return;
+        indicator.classList.toggle('is-instant', isInstant);
+        indicator.style.setProperty('--ix', `${link.offsetLeft}px`);
+        indicator.style.setProperty('--iy', `${link.offsetTop + link.offsetHeight}px`);
+        indicator.style.setProperty('--iw', (link.offsetWidth / INDICATOR_BASE_PX).toFixed(4));
+    };
+
+    const setActiveSection = (id) => {
+        if (id === activeId) return;
+        activeId = id;
+        menuLinks.forEach(link => {
+            const isCurrent = link.getAttribute('href') === `#${id}`;
+            link.classList.toggle('is-active', isCurrent);
+            if (isCurrent) link.setAttribute('aria-current', 'true');
+            else link.removeAttribute('aria-current');
         });
-    }, {
-        threshold: 0.3,
-        rootMargin: '-80px 0px -40% 0px'
-    });
+        // Slide between links; appear in place rather than sliding in from the edge.
+        placeIndicator(!(indicator && indicator.classList.contains('is-on')));
+    };
 
-    sections.forEach(section => sectionObserver.observe(section));
+    window.addEventListener('resize', debounce(() => placeIndicator(true), RESPLIT_DEBOUNCE_MS));
+    inlineNavQuery.addEventListener('change', () => placeIndicator(true));
+    document.fonts.ready.then(() => placeIndicator(true));
+
+    if (!window.Motion && 'IntersectionObserver' in window) {
+        const sectionObserver = new IntersectionObserver((entries) => {
+            entries.filter(entry => entry.isIntersecting).forEach(entry => setActiveSection(entry.target.id));
+        }, {
+            threshold: 0.3,
+            rootMargin: '-80px 0px -40% 0px'
+        });
+        sections.forEach(section => sectionObserver.observe(section));
+    }
 
 
     /* --------------------------------------------------
-       TERMINAL CURSOR BLINK
+       ROUTE — the signal thread (a node per section, lit once the
+       fill reaches it), plus the scroll-linked handoffs for browsers
+       without CSS scroll timelines. Runs in js/motion.js's loop.
        -------------------------------------------------- */
-    const CURSOR_BLINK_MS = 530;
-    const cursors = document.querySelectorAll('.hero__cursor');
-    let visible = true;
-    setInterval(() => {
-        // With reduced motion the cursor simply stays visible.
-        visible = prefersReducedMotion() ? true : !visible;
-        cursors.forEach(c => {
-            c.style.opacity = visible ? '1' : '0';
+    const motion = window.Motion;
+    const thread = document.querySelector('.route-thread');
+    const hasScrollTimeline = Boolean(window.CSS && CSS.supports('animation-timeline: view()'));
+    const LIT_EPSILON = 0.002;
+    const ACTIVE_LINE = 0.4;           // a section is current once its top passes 40% of the viewport
+    const clamp01 = (n) => Math.min(1, Math.max(0, n));
+
+    if (motion && thread) {
+        const canvasFloor = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--canvas-floor')) || 0;
+        const stops = [...document.querySelectorAll('main > section[id]')].map((section) => {
+            const node = document.createElement('span');
+            node.className = 'route-thread__node';
+            thread.append(node);
+            const canvas = section.querySelector(':scope > canvas');
+            const alpha = canvas ? parseFloat(getComputedStyle(canvas).opacity) || 1 : 1;
+            return { section, node, canvas, alpha };
         });
-    }, CURSOR_BLINK_MS);
+        let layout = { span: 1, stops: [] };
+
+        // The fill reaches a node exactly as its section crosses the active line:
+        // progress = (scrollY + line) / span, and a node sits at top / span.
+        const measure = () => {
+            const span = Math.max(1, document.documentElement.scrollHeight - innerHeight) + innerHeight * ACTIVE_LINE;
+            layout = {
+                span,
+                stops: stops.map((stop) => ({
+                    ...stop,
+                    at: Math.min(1, stop.section.offsetTop / span),
+                    top: stop.section.offsetTop,
+                    bottom: stop.section.offsetTop + stop.section.offsetHeight,
+                })),
+            };
+            layout.stops.forEach(({ node, at }) => node.style.setProperty('--at', at.toFixed(4)));
+            thread.style.setProperty('--nav-bottom', `${nav.offsetHeight}px`);
+            motion.invalidate();
+        };
+
+        const fadeOutgoing = ({ y, vh }) => {
+            layout.stops.forEach(({ canvas, alpha, top, bottom }) => {
+                if (!canvas || bottom < y || top > y + vh) return;
+                const exit = clamp01((y + vh - bottom) / vh);
+                canvas.style.opacity = exit > 0 ? (alpha * (1 - (1 - canvasFloor) * exit)).toFixed(3) : '';
+            });
+        };
+
+        motion.onScroll((scroll) => {
+            const progress = clamp01((scroll.y + scroll.vh * ACTIVE_LINE) / layout.span);
+            const reached = layout.stops.filter(({ at }) => progress >= at - LIT_EPSILON);
+            layout.stops.forEach(({ node, at }) => node.classList.toggle('is-lit', progress >= at - LIT_EPSILON));
+            if (reached.length) setActiveSection(reached[reached.length - 1].section.id);
+            if (motion.isReduced()) return;
+            thread.style.setProperty('--route-p', progress.toFixed(4));
+            if (hasScrollTimeline) return;
+            const heroStop = layout.stops.find(({ section }) => section === heroSection);
+            if (heroStop) heroSection.style.setProperty('--hero-exit', clamp01(scroll.y / heroStop.bottom).toFixed(4));
+            fadeOutgoing(scroll);
+        });
+
+        measure();
+        const scheduleMeasure = debounce(measure, RESPLIT_DEBOUNCE_MS);
+        if ('ResizeObserver' in window) new ResizeObserver(scheduleMeasure).observe(document.body);
+        window.addEventListener('load', measure, { once: true });
+
+        // Without scroll timelines the seam hairline traces once, as each section arrives.
+        if (!hasScrollTimeline && 'IntersectionObserver' in window) {
+            const seamObserver = new IntersectionObserver((entries) => {
+                entries.filter((entry) => entry.isIntersecting).forEach((entry) => {
+                    entry.target.classList.add('is-handed');
+                    seamObserver.unobserve(entry.target);
+                });
+            }, { rootMargin: '0px 0px -30% 0px' });
+            stops.forEach(({ section }) => seamObserver.observe(section));
+        }
+    }
 
 
     /* --------------------------------------------------
@@ -373,10 +511,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (prefersReducedMotion() || !('IntersectionObserver' in window)) {
             finish();
         } else {
+            // Start typing once the terminal has finished rising into place.
+            const host = term.closest('[data-reveal]');
             const termObserver = new IntersectionObserver((entries) => {
                 if (!entries[0].isIntersecting) return;
                 termObserver.disconnect();
-                runTerm();
+                const settled = host ? revealEndsAt.get(host) || 0 : 0;
+                setTimeout(runTerm, Math.max(0, settled - performance.now()));
             }, { threshold: 0.6 });
             termObserver.observe(term);
         }

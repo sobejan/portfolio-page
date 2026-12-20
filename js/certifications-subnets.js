@@ -4,7 +4,7 @@
     const section = document.getElementById('certifications');
     const canvas = section && section.querySelector('.certifications__subnets');
     const ctx = canvas && canvas.getContext('2d');
-    if (!ctx) return;
+    if (!ctx || !window.Motion) return;
 
     const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -19,7 +19,7 @@
     const TEXT = '.certifications__head > *, .track__tag, .track__copy > *, .track__leg-head > *, .track__num, .track__name';
     const MASK_PAD = 6;
     const MASK_SCALE = 0.5;
-    const MAX_DPR = 2;
+    const SEED_DEPTH = 4;              // only the coarser splits seed #contact
     const RESIZE_DEBOUNCE_MS = 150;
     const SEED = 0x2027;
 
@@ -46,8 +46,7 @@
     let layer = null;
     let mask = null;
     let lit = { from: -1, to: -1, since: 0 };
-    let rafId = 0;
-    let isOnScreen = false;
+    let loop = { isRunning: false };
 
     // Halve the longer side until blocks are small or the dice say stop: a VLSM map.
     const partition = () => {
@@ -156,35 +155,33 @@
         ctx.globalCompositeOperation = 'destination-out';
         ctx.drawImage(mask, 0, 0, size.width, size.height);
         ctx.globalCompositeOperation = 'source-over';
+        Motion.buildIn(ctx, section, size.width, size.height);
     };
+
+    // Vertical splits that reach the bottom edge: #contact builds in from there.
+    const splitSeeds = () => lines
+        .filter(([x1, , x2, y2, depth]) => x1 === x2 && Math.abs(y2 - size.height) < 1 && depth <= SEED_DEPTH)
+        .map(([x]) => x / size.width);
 
     const frame = (now) => {
         if (now - lit.since > HOLD_MS) lit = { from: lit.to, to: pickBlock(), since: now };
         draw(now);
-        rafId = requestAnimationFrame(frame);
-    };
-
-    const shouldRun = () => isOnScreen && !document.hidden && !motionQuery.matches;
-
-    const syncLoop = () => {
-        if (shouldRun() === Boolean(rafId)) return;
-        if (rafId) cancelAnimationFrame(rafId);
-        rafId = rafId ? 0 : requestAnimationFrame(frame);
     };
 
     const repaintIfIdle = () => {
-        if (!rafId) draw(performance.now());
+        if (!loop.isRunning) draw(performance.now());
     };
 
     const resize = () => {
         const width = section.clientWidth;
         const height = section.clientHeight;
         if (!width || !height) return;
-        dpr = Math.min(devicePixelRatio, MAX_DPR);
+        dpr = Motion.dpr();
         size = { width, height };
         canvas.width = Math.round(width * dpr);
         canvas.height = Math.round(height * dpr);
         partition();
+        Motion.publish(section, splitSeeds());
         layer = buildLayer();
         mask = buildMask();
         if (line) measureRoute();
@@ -202,17 +199,9 @@
 
     new ResizeObserver(scheduleResize).observe(section);
 
-    new IntersectionObserver((entries) => {
-        isOnScreen = entries[0].isIntersecting;
-        syncLoop();
-    }, { rootMargin: '120px 0px' }).observe(section);
+    loop = Motion.register(section, { frame });
 
-    document.addEventListener('visibilitychange', syncLoop);
-
-    motionQuery.addEventListener('change', () => {
-        syncLoop();
-        repaintIfIdle();
-    });
+    motionQuery.addEventListener('change', repaintIfIdle);
 
     // Theme flip
     new MutationObserver(() => {

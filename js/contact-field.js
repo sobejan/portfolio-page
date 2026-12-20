@@ -4,7 +4,7 @@
     const section = document.getElementById('contact');
     const canvas = section && section.querySelector('.contact__field');
     const ctx = canvas && canvas.getContext('2d');
-    if (!ctx) return;
+    if (!ctx || !window.Motion) return;
 
     const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
     const mobileQuery = matchMedia('(max-width: 768px)');
@@ -24,7 +24,6 @@
     const MAX_RINGS = 8;
     const TEXT = '.contact__content .label, .contact__title, .contact__desc, .contact__term-row';
     const MASK_PAD = 8;
-    const MAX_DPR = 2;
 
     const title = section.querySelector('.contact__title');
     const caret = title.querySelector('.hero__cursor');
@@ -54,9 +53,7 @@
     let rings = [];
     let nextPing = 0;
     let link = null;
-    let rafId = 0;
-    let last = 0;
-    let isOnScreen = false;
+    let loop = { isRunning: false };
     let hovered = null;
     let focused = null;
 
@@ -229,6 +226,7 @@
         ctx.globalCompositeOperation = 'destination-out';
         ctx.drawImage(mask, 0, 0, W, H);
         ctx.globalCompositeOperation = 'source-over';
+        Motion.buildIn(ctx, section, W, H);
     };
 
     // Paused or reduced motion: a still lattice with one faint ring round the heading.
@@ -242,37 +240,26 @@
         rings = [];
     };
 
-    const frame = (now) => {
-        const dt = Math.min(now - (last || now), 50);
-        last = now;
+    // js/motion.js runs this while on screen, visible and motion is allowed.
+    const frame = (now, dtSeconds) => {
         if (now >= nextPing) {
             ping(server.x, server.y, 'server', now);
             nextPing = now + 3000 + Math.random() * 2000;
         }
-        simulate(now, dt);
+        simulate(now, dtSeconds * 1000);
         draw(now);
-        rafId = requestAnimationFrame(frame);
-    };
-
-    const syncLoop = () => {
-        const shouldRun = isOnScreen && !document.hidden && !isStill();
-        if (shouldRun === Boolean(rafId)) return;
-        cancelAnimationFrame(rafId);
-        last = 0;
-        rafId = shouldRun ? requestAnimationFrame(frame) : 0;
-        if (!rafId) drawStill();
     };
 
     const resize = () => {
         if (!section.clientWidth || !section.clientHeight) return;
         W = section.clientWidth;
         H = section.clientHeight;
-        dpr = Math.min(devicePixelRatio, MAX_DPR);
+        dpr = Motion.dpr();
         canvas.width = Math.round(W * dpr);
         canvas.height = Math.round(H * dpr);
         build();
         if (link) link.pts = route(link.el);
-        if (!rafId) drawStill();
+        if (!loop.isRunning) drawStill();
     };
 
     let resizeTimer;
@@ -287,7 +274,7 @@
         const now = performance.now();
         if (el && (!link || link.el !== el || link.leaving)) link = { el, pts: route(el), since: now, leaving: 0 };
         else if (!el && link && !link.leaving) link.leaving = now;
-        if (!rafId) drawStill();
+        if (!loop.isRunning) drawStill();
     };
 
     const local = (event) => {
@@ -325,7 +312,7 @@
         syncLink();
     });
     section.addEventListener('click', (event) => {
-        if (!rafId || String(getSelection()) || event.target.closest('a, button, p, h2')) return;
+        if (!loop.isRunning || String(getSelection()) || event.target.closest('a, button, p, h2')) return;
         const { x, y } = local(event);
         ping(x, y, 'client', performance.now());
     });
@@ -336,18 +323,12 @@
     mobileQuery.addEventListener('change', scheduleResize);
     if (document.fonts) document.fonts.ready.then(scheduleResize);
 
-    new IntersectionObserver((entries) => {
-        isOnScreen = entries[0].isIntersecting;
-        syncLoop();
-    }, { rootMargin: '120px 0px' }).observe(section);
-
-    document.addEventListener('visibilitychange', syncLoop);
-    motionQuery.addEventListener('change', syncLoop);
+    loop = Motion.register(section, { frame, onPause: drawStill });
 
     // Theme flip
     new MutationObserver(() => {
         ink = read('--text-muted');
         accent = read('--accent');
-        if (!rafId) drawStill();
+        if (!loop.isRunning) drawStill();
     }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 })();

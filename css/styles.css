@@ -51,14 +51,28 @@
     --font-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
     --ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
     --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
     --container: 1200px;
     --gutter: 24px;
     --nav-height: 80px;
     --about-space: clamp(96px, 4rem + 6vw, 160px);
     --about-grid-size: 28px;
-    --duration-fast: 180ms;
-    --duration-reveal: 900ms;
+    /* Motion: every transition and animation draws from these. */
+    --duration-fast: 180ms;            /* hover, focus, press */
+    --duration-move: 320ms;            /* things that travel: indicator, lifts, pings */
+    --duration-slow: 600ms;            /* fades of larger surfaces */
+    --duration-reveal: 900ms;          /* content entering */
+    --duration-load: 1400ms;           /* the hero's first paint */
+    --duration-blink: 1060ms;          /* terminal cursor, on + off */
+    --duration-idle: 2400ms;           /* slow ambient loops */
     --reveal-line-step: 90ms;
+    --stagger-step: 70ms;              /* between items entering together */
+    --rise: 24px;                      /* how far content rises as it enters */
+    --parallax-far: 24vh;              /* hero portrait drift on exit */
+    --parallax-near: 10vh;             /* hero grid drift on exit */
+    --canvas-floor: 0.35;              /* outgoing canvases dim to this, never to nothing */
+    --seam: 96px;                      /* background blend where two section colours meet */
 }
 
 /* Dark theme: soft charcoal, stepped surfaces, off-white ink.
@@ -245,7 +259,7 @@ ul, ol { list-style: none; }
     font-size: 0.85rem;
     letter-spacing: 0.02em;
     border-radius: 0;
-    transition: background 0.2s var(--ease), color 0.2s var(--ease), border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+    transition: background-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease), border-color var(--duration-fast) var(--ease), box-shadow var(--duration-fast) var(--ease);
 }
 
 .btn--primary {
@@ -283,8 +297,13 @@ ul, ol { list-style: none; }
     left: 0;
     width: 100%;
     z-index: 160; /* above .menu-overlay (150) so the toggle can close it */
-    padding: 24px 0;
-    transition: all 0.5s var(--ease);
+    --nav-pad: 16px;                   /* scrolled */
+    --nav-pad-top: 24px;               /* over the hero: the bar sits lower, by transform */
+    padding: var(--nav-pad) 0;
+    border-bottom: 1px solid transparent;
+    transition: background-color var(--duration-slow) var(--ease),
+                border-color var(--duration-slow) var(--ease),
+                backdrop-filter var(--duration-slow) var(--ease);
 }
 
 /* Soft fade from the page colour behind the bar while it sits over the hero
@@ -296,7 +315,7 @@ ul, ol { list-style: none; }
     z-index: -1;
     background: linear-gradient(to bottom, var(--nav-scrim) 0%, transparent 100%);
     pointer-events: none;
-    transition: opacity 0.5s var(--ease);
+    transition: opacity var(--duration-slow) var(--ease);
 }
 
 .nav.scrolled::before {
@@ -307,8 +326,7 @@ ul, ol { list-style: none; }
     background: var(--nav-scrolled-bg);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--nav-scrolled-border);
-    padding: 16px 0;
+    border-bottom-color: var(--nav-scrolled-border);
 }
 
 .nav__inner {
@@ -318,12 +336,18 @@ ul, ol { list-style: none; }
     display: flex;
     align-items: center;
     justify-content: space-between;
+    transform: translateY(calc(var(--nav-pad-top) - var(--nav-pad)));
+    transition: transform var(--duration-slow) var(--ease);
+}
+
+.nav.scrolled .nav__inner {
+    transform: none;
 }
 
 .nav__logo {
     display: flex;
     align-items: center;
-    transition: opacity 0.3s;
+    transition: opacity var(--duration-move) var(--ease);
 }
 
 .nav__logo-text {
@@ -355,7 +379,7 @@ ul, ol { list-style: none; }
     width: var(--line-width);
     height: 1.5px;
     background: currentColor;
-    transition: transform 0.4s var(--ease);
+    transition: transform var(--duration-move) var(--ease-out);
     transform-origin: center;
 }
 
@@ -377,9 +401,36 @@ ul, ol { list-style: none; }
 
 /* Inline links replace the menu button once the row fits (see breakpoint below) */
 .nav__links {
+    position: relative;                /* .nav__indicator is placed against it */
     display: none;
     align-items: center;
     gap: clamp(20px, 2.4vw, 36px);
+}
+
+/* One underline for the current section: slides from link to link
+   (js/main.js sets --ix/--iy/--iw from the active link). */
+.nav__indicator {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100px;
+    height: 1.5px;
+    margin-top: -1.5px;
+    background: var(--accent);
+    transform-origin: left;
+    transform: translate(var(--ix, 0), var(--iy, 0)) scaleX(var(--iw, 0));
+    opacity: 0;
+    pointer-events: none;
+    transition: transform var(--duration-move) var(--ease-out),
+                opacity var(--duration-fast) var(--ease);
+}
+
+.nav__indicator.is-on {
+    opacity: 1;
+}
+
+.nav__indicator.is-instant {
+    transition: opacity var(--duration-fast) var(--ease);
 }
 
 /* Hairline divider between the links and the theme toggle */
@@ -401,7 +452,15 @@ ul, ol { list-style: none; }
     letter-spacing: 0.01em;
     color: var(--off-white);
     opacity: 0.72;
-    transition: opacity 0.25s var(--ease), color 0.25s var(--ease);
+    transition: opacity var(--duration-fast) var(--ease),
+                color var(--duration-fast) var(--ease),
+                transform var(--duration-fast) var(--ease-out);
+}
+
+/* Text links press down a pixel; surfaces (buttons, ports) scale instead. */
+.nav__link:active,
+.footer__link:active {
+    transform: translateY(1px);
 }
 
 /* Underline draws in from the left on hover, retracts to the right */
@@ -415,7 +474,7 @@ ul, ol { list-style: none; }
     background: var(--accent);
     transform: scaleX(0);
     transform-origin: right;
-    transition: transform 0.4s var(--ease-out);
+    transition: transform var(--duration-move) var(--ease-out);
 }
 
 .nav__link:hover,
@@ -424,10 +483,14 @@ ul, ol { list-style: none; }
     color: var(--white);
 }
 
-.nav__link:hover::after,
-.nav__link.is-active::after {
+.nav__link:hover::after {
     transform: scaleX(1);
     transform-origin: left;
+}
+
+/* The current link is underlined by .nav__indicator; hover keeps a lighter line. */
+.nav__link.is-active:hover::after {
+    opacity: 0;
 }
 
 .nav__link:focus-visible {
@@ -453,7 +516,7 @@ ul, ol { list-style: none; }
     background: none;
     color: var(--off-white);
     cursor: pointer;
-    transition: color 0.2s var(--ease), transform 0.2s var(--ease);
+    transition: color var(--duration-fast) var(--ease), transform var(--duration-fast) var(--ease-out);
 }
 
 .theme-toggle:hover,
@@ -488,7 +551,7 @@ ul, ol { list-style: none; }
     position: absolute;
     width: 18px;
     height: 18px;
-    transition: transform 0.4s var(--ease-out), opacity 0.25s var(--ease);
+    transition: transform var(--duration-move) var(--ease-out), opacity var(--duration-fast) var(--ease);
 }
 
 /* Show the icon of the theme you would switch to */
@@ -515,7 +578,7 @@ ul, ol { list-style: none; }
 
 /* Keep the icon swap animating during the theme cross-fade */
 .theme-transition .theme-toggle svg {
-    transition: transform 0.4s var(--ease-out), opacity 0.25s var(--ease) !important;
+    transition: transform var(--duration-move) var(--ease-out), opacity var(--duration-fast) var(--ease) !important;
 }
 
 
@@ -533,7 +596,7 @@ ul, ol { list-style: none; }
     align-items: center;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.5s var(--ease);
+    transition: opacity var(--duration-slow) var(--ease);
 }
 
 .menu-overlay.active {
@@ -557,8 +620,10 @@ ul, ol { list-style: none; }
     position: relative;
     padding: 4px 0;
     opacity: 0;
-    transform: translateY(20px);
-    transition: all 0.4s var(--ease);
+    transform: translateY(var(--rise));
+    transition: opacity var(--duration-move) var(--ease-out),
+                transform var(--duration-move) var(--ease-out),
+                color var(--duration-fast) var(--ease);
 }
 
 .menu-overlay.active .menu-overlay__link {
@@ -566,11 +631,13 @@ ul, ol { list-style: none; }
     transform: translateY(0);
 }
 
-.menu-overlay.active .menu-overlay__link:nth-child(1) { transition-delay: 0.1s; }
-.menu-overlay.active .menu-overlay__link:nth-child(2) { transition-delay: 0.15s; }
-.menu-overlay.active .menu-overlay__link:nth-child(3) { transition-delay: 0.2s; }
-.menu-overlay.active .menu-overlay__link:nth-child(4) { transition-delay: 0.25s; }
-.menu-overlay.active .menu-overlay__link:nth-child(5) { transition-delay: 0.3s; }
+.menu-overlay__link:nth-child(2) { --i: 1; }
+.menu-overlay__link:nth-child(3) { --i: 2; }
+.menu-overlay__link:nth-child(4) { --i: 3; }
+.menu-overlay__link:nth-child(5) { --i: 4; }
+.menu-overlay.active .menu-overlay__link {
+    transition-delay: calc(var(--stagger-step) * (var(--i, 0) + 1)), calc(var(--stagger-step) * (var(--i, 0) + 1)), 0s;
+}
 
 .menu-overlay__link::before {
     content: attr(data-index);
@@ -602,7 +669,7 @@ ul, ol { list-style: none; }
     font-weight: 500;
     letter-spacing: -0.01em;
     color: var(--text-secondary);
-    transition: color 0.3s;
+    transition: color var(--duration-fast) var(--ease);
 }
 
 .menu-overlay__footer a:hover {
@@ -634,13 +701,12 @@ ul, ol { list-style: none; }
     background-position: center 22%;
     background-repeat: no-repeat;
     filter: grayscale(100%) contrast(1) brightness(1);
-    transform: scale(1.02);
-    animation: heroPortraitReveal 1.6s var(--ease-out) forwards;
+    scale: 1.02;                       /* `scale`, so the scroll exit's `transform` composes with it */
+    animation: heroPortraitReveal var(--duration-load) var(--ease-out) both;
 }
 
 @keyframes heroPortraitReveal {
-    from { opacity: 0; transform: scale(1.06); }
-    to   { opacity: 1; transform: scale(1.02); }
+    from { opacity: 0; scale: 1.06; }
 }
 
 /* Grid background */
@@ -656,6 +722,11 @@ ul, ol { list-style: none; }
     -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 50%, black 20%, transparent 100%);
     mix-blend-mode: var(--hero-grid-blend);
     opacity: 0.6;
+    animation: hero-fade-in var(--duration-slow) var(--ease-out) calc(var(--duration-load) * 0.25) both;
+}
+
+@keyframes hero-fade-in {
+    from { opacity: 0; }
 }
 
 .hero__overlay {
@@ -708,7 +779,11 @@ ul, ol { list-style: none; }
 .hero__cursor {
     color: var(--accent);
     font-weight: 400;
-    transition: opacity 0.1s;
+    animation: cursor-blink var(--duration-blink) steps(1) infinite;
+}
+
+@keyframes cursor-blink {
+    50% { opacity: 0; }
 }
 
 .hero__subtitle {
@@ -721,21 +796,33 @@ ul, ol { list-style: none; }
     margin: clamp(24px, 3vw, 36px) 0 0;
 }
 
-/* Hero load animation */
+/* Hero load: portrait, then grid, then the name settles in.
+   The name is clipped, never transparent, so it paints (and counts for LCP)
+   on the first frame. Greeting and subtitle rise around it. */
 .anim-hero {
-    opacity: 0;
-    transform: translateY(30px);
-    animation: heroReveal 1s var(--ease-out) forwards;
+    animation: hero-rise var(--duration-reveal) var(--ease-out) both;
 }
 
-.anim-hero:nth-child(1) { animation-delay: 0.3s; }
-.anim-hero:nth-child(2) { animation-delay: 0.55s; }
-.anim-hero:nth-child(3) { animation-delay: 0.8s; }
+.hero__greeting.anim-hero { animation-delay: calc(var(--duration-load) * 0.2); }
+.hero__subtitle.anim-hero { animation-delay: calc(var(--duration-load) * 0.4 + var(--stagger-step) * 4); }
 
-@keyframes heroReveal {
+.hero__title.anim-hero {
+    animation-name: hero-settle;
+    animation-delay: calc(var(--duration-load) * 0.4);
+}
+
+@keyframes hero-rise {
+    from { opacity: 0; translate: 0 var(--rise); }
+}
+
+@keyframes hero-settle {
+    from {
+        clip-path: inset(-0.1em -0.2em 100% -0.2em);
+        translate: 0 0.12em;
+    }
     to {
-        opacity: 1;
-        transform: translateY(0);
+        clip-path: inset(-0.1em -0.2em -0.25em -0.2em);
+        translate: 0 0;
     }
 }
 
@@ -750,7 +837,7 @@ ul, ol { list-style: none; }
     gap: 14px;
     z-index: 3;
     color: var(--accent);
-    animation: scrollFloat 2.4s ease-in-out infinite;
+    animation: scrollFloat var(--duration-idle) var(--ease-in-out) infinite;
 }
 
 .hero__scroll span {
@@ -774,12 +861,13 @@ ul, ol { list-style: none; }
 .hero__scroll-line::after {
     content: '';
     position: absolute;
-    top: -100%;
+    top: 0;
     left: 0;
     width: 100%;
     height: 100%;
     background: var(--accent);
-    animation: scrollLine 1.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+    transform: translateY(-100%);
+    animation: scrollLine calc(var(--duration-idle) * 2 / 3) var(--ease-in-out) infinite;
 }
 
 .hero__scroll-arrow {
@@ -788,9 +876,9 @@ ul, ol { list-style: none; }
 }
 
 @keyframes scrollLine {
-    0%   { top: -100%; }
-    50%  { top: 0; }
-    100% { top: 100%; }
+    0%   { transform: translateY(-100%); }
+    50%  { transform: translateY(0); }
+    100% { transform: translateY(100%); }
 }
 
 @keyframes scrollFloat {
@@ -802,24 +890,65 @@ ul, ol { list-style: none; }
 /* ==========================
    SCROLL REVEAL
    ========================== */
-.reveal-on-scroll {
+/* Three patterns (js/main.js assigns them). --reveal-i is the element's
+   place among those entering together, so delays follow page order. */
+.reveal-on-scroll,
+[data-reveal-lines] {
+    --reveal-delay: calc(var(--reveal-i, 0) * var(--stagger-step));
+}
+
+/* rise: body copy and cards */
+.reveal-on-scroll[data-reveal="rise"] {
     opacity: 0;
-    transform: translateY(24px);
-    transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out);
+    transform: translateY(var(--rise));
+    transition: opacity var(--duration-reveal) var(--ease-out) var(--reveal-delay),
+                transform var(--duration-reveal) var(--ease-out) var(--reveal-delay);
 }
 
-.reveal-on-scroll.revealed {
+.reveal-on-scroll[data-reveal="rise"].revealed {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
 }
 
-/* Stagger children */
+/* trace: wipes in along the route without moving (the canvases draw at
+   these elements' layout positions). An animation, not a transition, so
+   the clip is gone once it ends and nothing stays clipped. */
+.reveal-on-scroll[data-reveal="trace"] {
+    --trace-from: inset(-48px 100% -48px -48px);
+}
 
-.skills__category.reveal-on-scroll:nth-child(2) { transition-delay: 0.06s; }
-.skills__category.reveal-on-scroll:nth-child(3) { transition-delay: 0.12s; }
-.skills__category.reveal-on-scroll:nth-child(4) { transition-delay: 0.18s; }
-.skills__category.reveal-on-scroll:nth-child(5) { transition-delay: 0.24s; }
-.skills__category.reveal-on-scroll:nth-child(6) { transition-delay: 0.30s; }
+.reveal-on-scroll[data-reveal="trace"]:not(.revealed) {
+    opacity: 0;
+}
+
+.reveal-on-scroll[data-reveal="trace"].revealed {
+    animation: trace-in var(--duration-reveal) var(--ease-out) var(--reveal-delay) backwards;
+}
+
+@keyframes trace-in {
+    from { opacity: 0; clip-path: var(--trace-from); }
+    to   { opacity: 1; clip-path: inset(-48px); }
+}
+
+/* rule: the section's top rule draws across from the thread's side */
+.reveal-on-scroll[data-reveal="rule"]::before {
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--duration-reveal) var(--ease-out) var(--reveal-delay);
+}
+
+.reveal-on-scroll[data-reveal="rule"].revealed::before {
+    transform: none;
+}
+
+/* Focus never lands on something still hidden or mid-reveal: it snaps in. */
+.reveal-on-scroll[data-reveal]:focus-within,
+.reveal-on-scroll[data-reveal].revealed:focus-within {
+    opacity: 1;
+    transform: none;
+    animation: none;
+    transition: none;
+}
 
 
 
@@ -946,8 +1075,8 @@ ul, ol { list-style: none; }
     pointer-events: none;
     transform: scale(0.96);
     transition:
-        opacity 320ms var(--ease-out),
-        transform 320ms var(--ease-out);
+        opacity var(--duration-move) var(--ease-out),
+        transform var(--duration-move) var(--ease-out);
 }
 
 .about__actions:has(.about__cta:hover, .about__cta:focus-visible)::before {
@@ -980,7 +1109,7 @@ ul, ol { list-style: none; }
     -webkit-backdrop-filter: var(--glass-blur);
     backdrop-filter: var(--glass-blur);
     box-shadow: inset 0 0 0 1px var(--glass-rim);
-    transition: transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition: transform var(--duration-move) var(--ease-spring);
 }
 
 :root[data-theme="dark"] .btn.about__cta {
@@ -1006,7 +1135,7 @@ ul, ol { list-style: none; }
     opacity: 0;
     transition:
         opacity var(--duration-fast) var(--ease-out),
-        background-position 600ms var(--ease-out);
+        background-position var(--duration-slow) var(--ease-out);
 }
 
 .btn.about__cta:hover {
@@ -1026,19 +1155,19 @@ ul, ol { list-style: none; }
 /* The theme cross-fade (.theme-transition * { transition: … !important })
    would drop this motion for 300ms; keep it. */
 .theme-transition .btn.about__cta {
-    transition: transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+    transition: transform var(--duration-move) var(--ease-spring) !important;
 }
 
 .theme-transition .btn.about__cta::after {
     transition:
         opacity var(--duration-fast) var(--ease-out),
-        background-position 600ms var(--ease-out) !important;
+        background-position var(--duration-slow) var(--ease-out) !important;
 }
 
 .theme-transition .about__actions::before {
     transition:
-        opacity 320ms var(--ease-out),
-        transform 320ms var(--ease-out) !important;
+        opacity var(--duration-move) var(--ease-out),
+        transform var(--duration-move) var(--ease-out) !important;
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -1196,7 +1325,7 @@ ul, ol { list-style: none; }
         transition:
             transform var(--duration-reveal) var(--ease-out),
             opacity var(--duration-reveal) var(--ease-out);
-        transition-delay: calc(var(--line-index, 0) * var(--reveal-line-step));
+        transition-delay: calc(var(--line-index, 0) * var(--reveal-line-step) + var(--reveal-delay, 0s));
     }
 
     .revealed .line {
@@ -1289,11 +1418,6 @@ ul, ol { list-style: none; }
     padding-top: 56px;
 }
 
-/* Fade only: the cable is drawn at the stations' layout position, so the
-   lanes must not slide in. */
-.stack__lane.reveal-on-scroll {
-    transform: none;
-}
 
 .stack__head {
     display: grid;
@@ -1477,7 +1601,7 @@ a.stack__chip:active {
     --trace-travel: 1.23s;             /* time the pulse head takes to cross the trace */
     position: relative;
     padding: clamp(96px, 4rem + 5vw, 144px) 0;
-    background: var(--bg-secondary);
+    background: linear-gradient(var(--bg-primary), var(--bg-secondary) var(--seam));
     border-top: 1px solid var(--border-subtle);
     overflow: hidden;
     overflow: clip;
@@ -1568,9 +1692,7 @@ a.stack__chip:active {
 .route--lead .route__text  { grid-area: text; margin-top: 0; }
 .route--lead .route__link  { grid-area: link; justify-self: start; }
 
-.route.reveal-on-scroll:nth-child(2) { transition-delay: 0.06s; }
-.route.reveal-on-scroll:nth-child(3) { transition-delay: 0.12s; }
-.route.reveal-on-scroll:nth-child(4) { transition-delay: 0.18s; }
+
 
 .route__title {
     font-family: var(--font-display);
@@ -1940,9 +2062,11 @@ a.stack__chip:active {
     --signal-delay: 0.6s;
     --signal-run: 7s;                  /* travel is the first 90% */
     --pulse-cycle: 3.4s;
+    --hop-flash: 1.6s;                 /* a hop's flash as the signal passes */
+    --hop-lead: 0.15s;                 /* the flash starts just before the signal arrives */
     position: relative;
     padding: clamp(96px, 4rem + 5vw, 144px) 0;
-    background: var(--bg-primary);
+    background: linear-gradient(var(--bg-secondary), var(--bg-primary) var(--seam));
     border-top: 1px solid var(--border-subtle);
     overflow: hidden;
     overflow: clip;
@@ -1955,7 +2079,8 @@ a.stack__chip:active {
     height: 100%;
     z-index: 0;
     pointer-events: none;
-    opacity: 0.6;
+    --canvas-alpha: 0.6;
+    opacity: var(--canvas-alpha);
 }
 
 .certifications > .container {
@@ -1995,10 +2120,6 @@ a.stack__chip:active {
     list-style: none;
 }
 
-/* Fade only: the canvas reads the stops' layout positions. */
-.track.reveal-on-scroll {
-    transform: none;
-}
 
 .track > li {
     grid-row: 1 / span 3;
@@ -2284,8 +2405,8 @@ a.stack__chip:active {
 .track__hop:nth-child(6) { --f: 0.84; }
 
 .track.revealed .track__hop .track__node::after {
-    animation: track-hop-flash 1.6s var(--ease) both;
-    animation-delay: calc(var(--signal-delay) + var(--signal-run) * 0.9 * var(--f) - 0.15s);
+    animation: track-hop-flash var(--hop-flash) var(--ease) both;
+    animation-delay: calc(var(--signal-delay) + var(--signal-run) * 0.9 * var(--f) - var(--hop-lead));
 }
 
 @keyframes track-hop-flash {
@@ -2311,6 +2432,11 @@ a.stack__chip:active {
 
 /* ---- Below 1140px the route turns vertical ---- */
 @media (max-width: 1139px) {
+    /* The route runs down the page here: trace it in from the top. */
+    .track.reveal-on-scroll {
+        --trace-from: inset(-48px -48px 100% -48px);
+    }
+
     .certifications {
         --end-node: 64px;
         --hop-node: 46px;
@@ -2511,7 +2637,7 @@ a.stack__chip:active {
     padding: 12px 20px;
     border: 1px solid var(--border-subtle);
     border-radius: 8px;
-    transition: all 0.3s var(--ease);
+    transition: color var(--duration-fast) var(--ease), border-color var(--duration-fast) var(--ease), background-color var(--duration-fast) var(--ease);
 }
 
 .contact__link:hover {
@@ -2541,7 +2667,7 @@ a.stack__chip:active {
     border-top: 1px solid var(--border-subtle);
     background:
         radial-gradient(ellipse 75% 70% at 50% 45%, transparent 55%, var(--bg-primary) 100%),
-        linear-gradient(180deg, var(--bg-secondary) 0%, var(--bg-primary) 100%);
+        linear-gradient(180deg, var(--bg-primary) 0, var(--bg-secondary) var(--seam), var(--bg-primary) 100%);
     overflow: clip;
 }
 
@@ -2977,7 +3103,7 @@ a.stack__chip:active {
     gap: 6px;
     padding: 4px 0;
     color: var(--text-secondary);
-    transition: color var(--footer-ease);
+    transition: color var(--footer-ease), transform var(--footer-ease);
 }
 
 .footer__link {
@@ -3001,7 +3127,7 @@ a.stack__chip:active {
     background: currentColor;
     transform: scaleX(0);
     transform-origin: left center;
-    transition: transform 320ms var(--ease-out);
+    transition: transform var(--duration-move) var(--ease-out);
 }
 
 .footer__arrow,
@@ -3104,8 +3230,14 @@ a.stack__chip:active {
     .hero__scroll-line::after {
         animation: none;
     }
-    .reveal-on-scroll {
+    .reveal-on-scroll,
+    .reveal-on-scroll[data-reveal] {
         opacity: 1;
+        transform: none;
+        animation: none;
+    }
+
+    .reveal-on-scroll[data-reveal="rule"]::before {
         transform: none;
     }
 }
@@ -3128,20 +3260,21 @@ a.stack__chip:active {
         --gutter: 20px;
     }
 
-    html, body {
+    /* clip, not hidden: hidden would make these scroll containers, which
+       breaks position: sticky and the scroll-linked motion's timelines. */
+    html {
         overflow-x: hidden;
     }
 
-    section, .container {
-        overflow-x: hidden;
+    body,
+    section,
+    .container {
+        overflow-x: clip;
     }
 
     .nav {
-        padding: 12px 0;
-    }
-
-    .nav.scrolled {
-        padding: 10px 0;
+        --nav-pad: 10px;
+        --nav-pad-top: 12px;
     }
 
     .theme-toggle,
@@ -3333,9 +3466,6 @@ a.stack__chip:active {
         grid-row: 1 / span 2;
     }
 
-    .anim-hero {
-        animation-duration: 0.6s;
-    }
 }
 
 /* ---- Small phones: 480px ---- */
@@ -3373,5 +3503,314 @@ a.stack__chip:active {
 
     .hero__subtitle {
         font-size: 0.95rem;
+    }
+}
+
+
+/* ==========================
+   ROUTE — one signal through the page
+   A thread in the left gutter fills as you scroll and lights a node where
+   each section starts; at every boundary a hairline traces across the seam
+   while the outgoing canvas dims and the incoming one builds in
+   (js/motion.js). The fill is written by js/main.js (it must agree with the
+   nav's active link); seams and canvas dims use CSS scroll timelines where
+   supported, with the same values written by js/main.js elsewhere.
+   ========================== */
+.route-thread {
+    position: fixed;
+    z-index: 140;                      /* under .menu-overlay (150) and the nav */
+    top: calc(var(--nav-height) + 16px);
+    bottom: 32px;
+    left: clamp(16px, calc((100vw - var(--container)) / 4 + 6px), 64px);
+    width: 1px;
+    background: color-mix(in srgb, var(--text-muted) 22%, transparent);
+    pointer-events: none;
+    opacity: 0;
+    animation: route-arrive var(--duration-slow) var(--ease-out) var(--duration-load) both;
+}
+
+.route-thread__fill {
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    transform-origin: top;
+    transform: scaleY(var(--route-p, 0));
+}
+
+.route-thread__node {
+    position: absolute;
+    top: calc(var(--at, 0) * 100%);
+    left: 50%;
+    width: 7px;
+    height: 7px;
+    margin: -3.5px 0 0 -3.5px;
+    border-radius: 50%;
+    background: var(--bg-primary);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--text-muted) 55%, transparent);
+    transition: background-color var(--duration-move) var(--ease-out),
+                box-shadow var(--duration-move) var(--ease-out);
+}
+
+.route-thread__node::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--accent-glow-strong);
+    opacity: 0;
+}
+
+.route-thread__node.is-lit {
+    background: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+}
+
+.route-thread__node.is-lit::after {
+    animation: route-ping var(--duration-slow) var(--ease-out);
+}
+
+@keyframes route-arrive {
+    to { opacity: 1; }
+}
+
+@keyframes route-ping {
+    from { opacity: 1; transform: scale(1); }
+    to   { opacity: 0; transform: scale(3); }
+}
+
+/* Seam hairline: traces in from the thread's side as the next section arrives. */
+.about::before,
+.skills::before,
+.projects::before,
+.certifications::before,
+.contact--field::before {
+    content: '';
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, var(--accent) 0%, var(--accent-line) 45%, transparent 100%);
+    transform-origin: left;
+    transform: scaleX(0);
+    pointer-events: none;
+}
+
+.footer--seam {
+    background: linear-gradient(var(--bg-primary), var(--bg-secondary) var(--seam));
+}
+
+/* Fallback (no scroll timelines): traced once, as the section arrives. */
+.is-handed::before {
+    transform: scaleX(1);
+    transition: transform var(--duration-reveal) var(--ease-out);
+}
+
+@keyframes seam-trace {
+    to { transform: scaleX(1); }
+}
+
+@keyframes canvas-dim {
+    from { opacity: var(--canvas-alpha, 1); }
+    to   { opacity: calc(var(--canvas-alpha, 1) * var(--canvas-floor)); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+        /* The pseudo is 1px tall: it follows its section's timeline, not its own. */
+        .about,
+        .skills,
+        .projects,
+        .certifications,
+        .contact--field {
+            view-timeline: --section block;
+        }
+
+        .about::before,
+        .skills::before,
+        .projects::before,
+        .certifications::before,
+        .contact--field::before {
+            animation: seam-trace linear both;
+            animation-timeline: --section;
+            animation-range: entry 0% entry 70%;
+        }
+
+        .about__network,
+        .skills__flow,
+        .projects__radar,
+        .certifications__subnets,
+        .contact__field {
+            animation: canvas-dim linear both;
+            animation-timeline: view();
+            animation-range: exit 0% exit 100%;
+        }
+    }
+}
+
+@media (max-width: 1239px) {
+    /* No free gutter for the thread: it becomes a hairline under the bar,
+       with ticks for the sections (js/main.js measures the bar). */
+    .route-thread {
+        top: var(--nav-bottom, var(--nav-height));
+        bottom: auto;
+        left: 0;
+        right: 0;
+        width: auto;
+        height: 2px;
+        background: transparent;
+    }
+
+    .route-thread__fill {
+        transform-origin: left;
+        transform: scaleX(var(--route-p, 0));
+    }
+
+    .route-thread__node {
+        top: 0;
+        left: calc(var(--at, 0) * 100%);
+        width: 1px;
+        height: 4px;
+        margin: 0;
+        border-radius: 0;
+        box-shadow: none;
+        background: color-mix(in srgb, var(--text-muted) 55%, transparent);
+    }
+
+    .route-thread__node.is-lit {
+        box-shadow: none;
+    }
+
+    .route-thread__node.is-lit::after {
+        animation: none;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+    /* No scroll-linked motion: the nodes still say where you are. */
+    .route-thread {
+        opacity: 1;
+        animation: none;
+    }
+
+    .route-thread__fill {
+        display: none;
+    }
+
+    .about::before,
+    .skills::before,
+    .projects::before,
+    .certifications::before,
+    .contact--field::before {
+        transform: none;
+    }
+}
+
+@media print {
+    .route-thread { display: none; }
+}
+
+
+/* ==========================
+   HERO EXIT — scroll-linked, straight into About.
+   Portrait drifts slowly and grows (far), grid drifts faster (near),
+   the name lifts and recedes. Phones keep a plain fade: no parallax.
+   ========================== */
+@keyframes hero-exit-far {
+    to { transform: translate3d(0, var(--parallax-far), 0) scale(1.06); }
+}
+
+@keyframes hero-exit-near {
+    to { transform: translate3d(0, var(--parallax-near), 0); }
+}
+
+@keyframes hero-exit-text {
+    to {
+        opacity: 0.2;
+        transform: translate3d(0, calc(var(--parallax-near) * -0.8), 0) scale(0.97);
+    }
+}
+
+@keyframes hero-exit-fade {
+    to { opacity: 0.2; }
+}
+
+@keyframes hero-cue-out {
+    to { opacity: 0; }
+}
+
+.hero__content {
+    transform-origin: left center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+        .hero {
+            view-timeline: --hero block;
+        }
+
+        .hero__content {
+            animation: hero-exit-text linear both;
+            animation-timeline: --hero;
+            animation-range: exit 0% exit 100%;
+        }
+
+        .hero__scroll {
+            animation: scrollFloat var(--duration-idle) var(--ease-in-out) infinite,
+                       hero-cue-out linear both;
+            animation-timeline: auto, --hero;
+            animation-range: normal, exit 0% exit 25%;
+        }
+
+        @media (min-width: 700px) {
+            .hero__portrait {
+                animation: heroPortraitReveal var(--duration-load) var(--ease-out) both,
+                           hero-exit-far linear both;
+                animation-timeline: auto, --hero;
+                animation-range: normal, exit 0% exit 100%;
+            }
+
+            .hero__grid {
+                animation: hero-fade-in var(--duration-slow) var(--ease-out) calc(var(--duration-load) * 0.25) both,
+                           hero-exit-near linear both;
+                animation-timeline: auto, --hero;
+                animation-range: normal, exit 0% exit 100%;
+            }
+        }
+
+        @media (max-width: 699px) {
+            .hero__content {
+                animation-name: hero-exit-fade;
+            }
+        }
+    }
+
+    /* Without scroll timelines, js/main.js writes --hero-exit (0 → 1). */
+    @supports not (animation-timeline: view()) {
+        .hero__content {
+            opacity: calc(1 - 0.8 * var(--hero-exit, 0));
+        }
+
+        .hero__scroll {
+            opacity: calc(1 - 4 * var(--hero-exit, 0));
+        }
+
+        @media (min-width: 700px) {
+            .hero__content {
+                transform: translate3d(0, calc(var(--parallax-near) * -0.8 * var(--hero-exit, 0)), 0)
+                           scale(calc(1 - 0.03 * var(--hero-exit, 0)));
+            }
+
+            .hero__portrait {
+                transform: translate3d(0, calc(var(--parallax-far) * var(--hero-exit, 0)), 0)
+                           scale(calc(1 + 0.06 * var(--hero-exit, 0)));
+            }
+
+            .hero__grid {
+                transform: translate3d(0, calc(var(--parallax-near) * var(--hero-exit, 0)), 0);
+            }
+        }
     }
 }

@@ -4,7 +4,7 @@
     const section = document.getElementById('projects');
     const canvas = section && section.querySelector('.projects__radar');
     const ctx = canvas && canvas.getContext('2d');
-    if (!ctx) return;
+    if (!ctx || !window.Motion) return;
 
     const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -30,7 +30,6 @@
     const MASK_PAD = 6;
     const MASK_BLUR = 2;
     const MASK_SCALE = 0.5;
-    const MAX_DPR = 2;
     const RESIZE_DEBOUNCE_MS = 150;
     const SEED = 0x5ca9;
 
@@ -80,8 +79,7 @@
     let mask = null;
     let contacts = [];
     let active = -1;
-    let rafId = 0;
-    let isOnScreen = false;
+    let loop = { isRunning: false };
 
     const buildContacts = () => {
         let state = SEED;
@@ -152,23 +150,23 @@
         ctx.globalCompositeOperation = 'destination-out';
         ctx.drawImage(mask, 0, 0, size.width, size.height);
         ctx.globalCompositeOperation = 'source-over';
+        Motion.buildIn(ctx, section, size.width, size.height);
     };
 
-    const frame = (now) => {
-        draw(now);
-        rafId = requestAnimationFrame(frame);
+    // Where the rings cross the bottom edge: #certifications builds in from there.
+    const ringSeeds = () => {
+        const drop = size.height - pivotY;
+        const xs = [];
+        for (let r = RING_GAP; r < reach; r += RING_GAP) {
+            if (r > drop) xs.push((CENTER_X + Math.sqrt(r * r - drop * drop)) / size.width);
+        }
+        return xs;
     };
 
-    const shouldRun = () => isOnScreen && !document.hidden && !motionQuery.matches;
-
-    const syncLoop = () => {
-        if (shouldRun() === Boolean(rafId)) return;
-        if (rafId) cancelAnimationFrame(rafId);
-        rafId = rafId ? 0 : requestAnimationFrame(frame);
-    };
+    const frame = (now) => draw(now);
 
     const repaintIfIdle = () => {
-        if (!rafId) draw(performance.now());
+        if (!loop.isRunning) draw(performance.now());
     };
 
     const setActive = (route) => {
@@ -188,7 +186,7 @@
         const width = section.clientWidth;
         const height = section.clientHeight;
         if (!width || !height) return;
-        const dpr = Math.min(devicePixelRatio, MAX_DPR);
+        const dpr = Motion.dpr();
         size = { width, height };
         canvas.width = Math.round(width * dpr);
         canvas.height = Math.round(height * dpr);
@@ -197,6 +195,7 @@
         reach = Math.hypot(width - CENTER_X, Math.max(pivotY, height - pivotY));
         mask = buildMask();
         contacts = buildContacts();
+        Motion.publish(section, ringSeeds());
         draw(performance.now());
     };
 
@@ -210,17 +209,9 @@
 
     new ResizeObserver(scheduleResize).observe(section);
 
-    new IntersectionObserver((entries) => {
-        isOnScreen = entries[0].isIntersecting;
-        syncLoop();
-    }, { rootMargin: '120px 0px' }).observe(section);
+    loop = Motion.register(section, { frame });
 
-    document.addEventListener('visibilitychange', syncLoop);
-
-    motionQuery.addEventListener('change', () => {
-        syncLoop();
-        repaintIfIdle();
-    });
+    motionQuery.addEventListener('change', repaintIfIdle);
 
     // Theme flip
     new MutationObserver(() => {

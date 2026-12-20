@@ -12,7 +12,7 @@
     const section = document.getElementById('skills');
     const canvas = section && section.querySelector('.skills__flow');
     const ctx = canvas && canvas.getContext('2d');
-    if (!ctx) return;
+    if (!ctx || !window.Motion) return;
 
     const root = document.documentElement;
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -48,10 +48,9 @@
     const FLOOR_STATIC_PHASE = 0.35;   // reduced motion: the frame we freeze on
     const GLOW_ALPHA = 0.16;
     const MOBILE_BREAKPOINT = 768;
-    const MAX_DPR = 2;
-    const MAX_FRAME_MS = 50;
     const RESIZE_DEBOUNCE_MS = 150;
     const SEED = 0x7cb;
+    const SEED_SPAN = [0.15, 0.85];    // floor lines inside this span seed #projects
 
     const createRandom = (seed) => {
         let state = seed >>> 0;
@@ -166,9 +165,7 @@
     let floor = null;                  // { horizon, col }
     let floorPhase = FLOOR_STATIC_PHASE;
     let packets = [];
-    let lastTime = 0;
-    let rafId = 0;
-    let isOnScreen = false;
+    let loop = { isRunning: false };
 
     const markHits = (from, to, now) => {
         cable.stations.forEach((station) => {
@@ -288,27 +285,13 @@
         drawHalos(now);
         packets.forEach(drawPacket);
         ctx.globalAlpha = 1;
+        Motion.buildIn(ctx, section, size.width, size.height);
     };
 
-    /* ---- Loop: only while on screen, visible and motion is allowed ---- */
-    const frame = (now) => {
-        const dt = Math.min(now - lastTime, MAX_FRAME_MS) / 1000;
-        lastTime = now;
+    /* ---- Loop: js/motion.js runs it while on screen, visible and motion is allowed ---- */
+    const frame = (now, dt) => {
         if (cable) step(dt, now);
         draw(now);
-        rafId = requestAnimationFrame(frame);
-    };
-
-    const shouldRun = () => isOnScreen && !document.hidden && !isReduced();
-
-    const syncLoop = () => {
-        if (shouldRun() && !rafId) {
-            lastTime = performance.now();
-            rafId = requestAnimationFrame(frame);
-        } else if (!shouldRun() && rafId) {
-            cancelAnimationFrame(rafId);
-            rafId = 0;
-        }
     };
 
     /* ---- Bursts from a hovered tool or a focused lane ---- */
@@ -335,12 +318,19 @@
         burstFrom(cable.stations.find((station) => lane.contains(station.item)));
     });
 
+    // Where the floor's lines meet the bottom edge: #projects builds in from there.
+    const floorSeeds = (width, col) => {
+        const half = Math.floor(width / 2 / col);
+        return Array.from({ length: half * 2 + 1 }, (_, i) => (width / 2 + (i - half) * col) / width)
+            .filter((x) => x >= SEED_SPAN[0] && x <= SEED_SPAN[1]);
+    };
+
     /* ---- Sizing ---- */
     const resize = () => {
         const width = section.clientWidth;
         const height = section.clientHeight;
         if (!width || !height) return;
-        const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+        const dpr = Motion.dpr();
         size = { width, height, dpr };
         canvas.width = Math.round(width * dpr);
         canvas.height = Math.round(height * dpr);
@@ -350,6 +340,7 @@
             horizon: banner.offsetTop + banner.offsetHeight,
             col: width < MOBILE_BREAKPOINT ? FLOOR_COL_MOBILE : FLOOR_COL_DESKTOP,
         } : null;
+        if (floor) Motion.publish(section, floorSeeds(width, floor.col));
         if (isReduced()) floorPhase = FLOOR_STATIC_PHASE;
         cable = buildCable(width);
         packets = cable ? createPackets(cable.total) : [];
@@ -371,17 +362,7 @@
         window.addEventListener('resize', scheduleResize, { passive: true });
     }
 
-    if ('IntersectionObserver' in window) {
-        new IntersectionObserver((entries) => {
-            isOnScreen = entries.some((entry) => entry.isIntersecting);
-            syncLoop();
-        }, { rootMargin: '120px 0px' }).observe(section);
-    } else {
-        isOnScreen = true;
-        syncLoop();
-    }
-
-    document.addEventListener('visibilitychange', syncLoop);
+    loop = Motion.register(section, { frame });
 
     motionQuery.addEventListener('change', () => {
         if (isReduced()) floorPhase = FLOOR_STATIC_PHASE;
@@ -390,12 +371,11 @@
             cable.stations.forEach((station) => { station.hitAt = -Infinity; });
             draw(performance.now());
         }
-        syncLoop();
     });
 
     // theme.js flips data-theme on <html>: re-read the tokens and repaint.
     new MutationObserver(() => {
         colors = readColors();
-        if (!rafId) draw(performance.now());
+        if (!loop.isRunning) draw(performance.now());
     }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 })();

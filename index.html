@@ -61,6 +61,7 @@
                     <a href="#projects" class="nav__link">Projects</a>
                     <a href="#certifications" class="nav__link">Certifications</a>
                     <a href="#contact" class="nav__link">Contact</a>
+                    <span class="nav__indicator" aria-hidden="true"></span>
                 </nav>
                 <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark theme" aria-pressed="false">
                     <svg class="theme-toggle__moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
@@ -88,6 +89,11 @@
             <a href="https://github.com/sobejan" target="_blank" rel="noopener noreferrer">GitHub</a>
             <a href="mailto:hello@sobejan.com">Email</a>
         </div>
+    </div>
+
+    <!-- Signal thread: fills as you scroll; js/main.js adds a node per section -->
+    <div class="route-thread" aria-hidden="true">
+        <span class="route-thread__fill"></span>
     </div>
 
     <main id="main">
@@ -153,7 +159,7 @@
         <div class="skills__banner">
             <div class="container">
                 <span class="label">Technical Skills</span>
-                <h2 class="section-title section-title--light" id="skills-title">What I Work With</h2>
+                <h2 class="section-title section-title--light" id="skills-title" data-reveal-lines>What I Work With</h2>
                 <p class="skills__intro">Grouped the way a request travels: from the network, through the servers that run it, up to the code.</p>
             </div>
         </div>
@@ -264,7 +270,7 @@
             <header class="projects__head">
                 <div>
                     <span class="label">Portfolio</span>
-                    <h2 class="section-title" id="projects-title">Featured Projects</h2>
+                    <h2 class="section-title" id="projects-title" data-reveal-lines>Featured Projects</h2>
                 </div>
                 <p class="projects__intro">Real projects and lab work built to develop hands-on skills in infrastructure, security, automation, and web development. Each one shows the path its data takes.</p>
             </header>
@@ -336,7 +342,7 @@
         <div class="container">
             <header class="certifications__head">
                 <span class="label">Credentials</span>
-                <h2 class="section-title" id="certifications-title">Education &amp; Credentials</h2>
+                <h2 class="section-title" id="certifications-title" data-reveal-lines>Education &amp; Credentials</h2>
                 <p class="certifications__intro">One route, from my program at Ontario Tech to the CCNA. The stops on the way are the six CCNA exam topic areas I&rsquo;m studying.</p>
             </header>
 
@@ -459,7 +465,7 @@
     </main>
 
     <!-- ========== FOOTER ========== -->
-    <footer class="footer" id="footer">
+    <footer class="footer footer--seam" id="footer">
         <div class="container">
             <div class="footer__main">
                 <p class="footer__sign">Sobejan<br>Srikanthan<span class="footer__dot" aria-hidden="true">.</span></p>
@@ -493,6 +499,7 @@
     </footer>
 
     <script src="js/theme.js" defer></script>
+    <script src="js/motion.js" defer></script>
     <script src="js/main.js" defer></script>
     <script src="js/about-network.js" defer></script>
     <script src="js/skills-flow.js" defer></script>

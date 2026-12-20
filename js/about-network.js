@@ -9,7 +9,7 @@
     const section = document.getElementById('about');
     const canvas = section ? section.querySelector('.about__network') : null;
     const ctx = canvas ? canvas.getContext('2d') : null;
-    if (!section || !ctx) return;
+    if (!section || !ctx || !window.Motion) return;
 
     const root = document.documentElement;
     const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -40,9 +40,8 @@
     const FLAG_RING_RADIUS = 20;
     const STATIC_FLAG_PROGRESS = 0.3;  // reduced motion: freeze the pulse here
     const RESIZE_DEBOUNCE_MS = 150;
-    const MAX_DPR = 2;
-    const MAX_FRAME_MS = 50;
     const SEED = 0x5ec0de;
+    const SEED_POINTS = 4;             // lowest nodes handed to #skills as its build-in origins
 
     /* ---- Seeded random, so the map is the same on every visit ---- */
     const createRandom = (seed) => {
@@ -160,12 +159,15 @@
     let flag = null;
     let nextFlagAt = 0;
     let lastTime = 0;
-    let rafId = 0;
-    let isOnScreen = false;
+    let loop = { isRunning: false };
 
     const setupScene = (now) => {
         random = createRandom(SEED);
         network = createNetwork(size.width, size.height);
+        Motion.publish(section, [...network.nodes]
+            .sort((a, b) => b.y - a.y)
+            .slice(0, SEED_POINTS)
+            .map((node) => node.x / size.width));
         packets = network.links.length ? createPackets(network) : [];
         if (prefersReducedMotion()) {
             const busiest = network.adjacency
@@ -277,34 +279,21 @@
         drawNodes();
         drawFlag(now);
         packets.forEach(drawPacket);
+        Motion.buildIn(ctx, section, size.width, size.height);
     };
 
-    /* ---- Loop: only while on screen, visible and motion is allowed ---- */
-    const frame = (now) => {
-        const dt = Math.min(now - lastTime, MAX_FRAME_MS) / 1000;
+    /* ---- Loop: js/motion.js runs it while on screen, visible and motion is allowed ---- */
+    const frame = (now, dt) => {
         lastTime = now;
         step(dt, now);
         draw(now);
-        rafId = requestAnimationFrame(frame);
-    };
-
-    const shouldRun = () => isOnScreen && !document.hidden && !prefersReducedMotion();
-
-    const syncLoop = () => {
-        if (shouldRun() && !rafId) {
-            lastTime = performance.now();
-            rafId = requestAnimationFrame(frame);
-        } else if (!shouldRun() && rafId) {
-            cancelAnimationFrame(rafId);
-            rafId = 0;
-        }
     };
 
     /* ---- Sizing ---- */
     const resize = () => {
         const width = section.clientWidth;
         const height = section.clientHeight;
-        const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+        const dpr = Motion.dpr();
         if (!width || !height) return;
         if (width === size.width && height === size.height && dpr === size.dpr) return;
 
@@ -332,28 +321,17 @@
         window.addEventListener('resize', scheduleResize, { passive: true });
     }
 
-    if ('IntersectionObserver' in window) {
-        new IntersectionObserver((entries) => {
-            isOnScreen = entries.some((entry) => entry.isIntersecting);
-            syncLoop();
-        }, { rootMargin: '120px 0px' }).observe(section);
-    } else {
-        isOnScreen = true;
-        syncLoop();
-    }
-
-    document.addEventListener('visibilitychange', syncLoop);
+    loop = Motion.register(section, { frame });
 
     reducedMotionQuery.addEventListener('change', () => {
         lastTime = performance.now();
         setupScene(lastTime);
         draw(lastTime);
-        syncLoop();
     });
 
     // theme.js flips data-theme on <html>: re-read the tokens and repaint.
     new MutationObserver(() => {
         colors = readColors();
-        if (!rafId) draw(lastTime);
+        if (!loop.isRunning) draw(lastTime);
     }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 })();
